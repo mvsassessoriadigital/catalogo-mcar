@@ -27,17 +27,17 @@ const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DAD
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
 let tipo=-1;
-function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13122032" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13122032" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13122051" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13122051" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden||!L.length)return;const c=L[hi%L.length],p=$('palco');
  $('hA').src=c.capa;$('hD').src=c.demo||c.capa;p.style.setProperty('--c','100%');p.style.setProperty('--fo',0);
  const t0=performance.now()+1400,q=t=>{const k=Math.min(1,Math.max(0,(t-t0)/2200)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;p.style.setProperty('--c',(100-e*100)+'%');p.style.setProperty('--fo',k>0&&k<1?1:0);if(k<1)hr=requestAnimationFrame(q);else ht=setTimeout(()=>{hi++;heroi();},3200);};hr=requestAnimationFrame(q);}
-function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
+function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13122032';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13122051';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
@@ -157,6 +157,13 @@ addEventListener('contextmenu',e=>e.preventDefault());['gesturestart','dblclick'
 /* no celular, limpar e pedir orçamento ficam pequenos no canto de cima da foto, para sobrar tela */
 const rodape=document.querySelector('#sim footer'),lado=rodape.parentNode,poeRodape=()=>{const p=CEL()?Q:lado;if(rodape.parentNode!==p)p.appendChild(rodape);};
 rodape.addEventListener('pointerdown',e=>e.stopPropagation());addEventListener('resize',poeRodape);poeRodape();
+/* tela grande: foto parada do projeto (no celular em pé ela abre deitada); tocar mostra o original */
+let tgAntes=false;
+const pintaGrande=()=>{const c=$('tgc'),b=$('base'),v=$('cv'),w=b.naturalWidth,h=b.naturalHeight,x=c.getContext('2d');c.width=w;c.height=h;x.drawImage(b,0,0,w,h);if(!tgAntes&&Q.classList.contains('pronto'))x.drawImage(v,0,0,w,h);$('tg').style.setProperty('--r',(w/h).toFixed(4));$('tgr').textContent=tgAntes?'Original · toque para ver o projeto':'Seu projeto · toque para ver o original';};
+$('grande').addEventListener('pointerdown',e=>e.stopPropagation());
+$('grande').onclick=()=>{tgAntes=false;pintaGrande();$('cheia').hidden=false;};
+$('tg').onclick=()=>{tgAntes=!tgAntes;pintaGrande();};
+$('fecha').onclick=()=>$('cheia').hidden=true;
 window.TOTEM={carro,vista,inicio,estado:()=>S,dados:()=>D,meta:()=>C,vistaAtual:()=>V,pronto:()=>!!D&&Q.classList.contains('pronto')&&!fila};
 garagem();heroi();
 /* ---- só roda na MCar: arquivo no tablet, rede da loja ou endereço da MCar ---- */

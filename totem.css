@@ -217,3 +217,15 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
  #carros{padding:0 16px 28px}#carros .topo{height:56px}#carros .chamada{margin:6px 0 16px}#carros .chamada h1{font-size:44px}#tipos{display:flex}#tipos button{flex:1 1 auto;padding:0 4px;font-size:15px}.garagem{grid-template-columns:1fr;gap:12px;margin-top:14px}.card{aspect-ratio:16/10}.card b{font-size:34px}
  .oque{font-size:17px}.passo{margin-top:34px}.passo h3{font-size:21px}.passo p{font-size:16px}.topo .volta{font-size:15px;white-space:nowrap}
 }
+/* ---- ver o carro em tela grande ---- */
+.grande{position:absolute;right:4px;bottom:4px;z-index:3;height:44px;padding:0 10px;border:6px solid transparent;border-radius:22px;background:rgba(5,7,11,.78) padding-box;color:#fff;font:600 13px/1 Mont;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.grande svg{width:15px;height:15px}
+.cheia{position:fixed;inset:0;z-index:8;background:#000;display:grid;place-items:center;overflow:hidden;animation:entra .2s}
+.tg{position:relative;width:min(100vw,calc(100vh * var(--r,1.333)));aspect-ratio:var(--r,4/3)}
+.tg canvas,.tg .mk{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tg span{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:8px 14px;border-radius:20px;background:rgba(5,7,11,.8);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+.fecha{position:absolute;right:10px;top:calc(10px + env(safe-area-inset-top));width:48px;height:48px;border-radius:50%;background:rgba(20,26,36,.92);border:1px solid rgba(255,255,255,.3);font-size:20px;color:#fff}
+@media (orientation:portrait) and (max-width:700px){
+ .grande{bottom:auto;top:calc(12% + 2px)}
+ .tg{position:absolute;left:50%;top:50%;width:min(100vh,calc(100vw * var(--r,1.333)));width:min(100dvh,calc(100dvw * var(--r,1.333)));transform:translate(-50%,-50%) rotate(90deg)}
+}
