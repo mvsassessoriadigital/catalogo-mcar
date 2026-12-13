@@ -27,7 +27,7 @@ const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DAD
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
 let tipo=-1;
-function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13121907" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13121907" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13122025" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13122025" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
@@ -37,7 +37,7 @@ function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden
 function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13121907';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13122025';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
@@ -80,11 +80,9 @@ function painel(topo){const k=aba,s=S[k],q=C.serv,P=$('painel'),y=P.scrollTop,yc
   const np=sel(k).filter(p=>q.ppf.includes(p)).length;h+=passo(1,'Escolha o pacote','As peças protegidas aparecem em azul na foto.')+`<div class="gr tres">${item(ess,'data-kit="ess"','Essencial',E.length+' peças')}${item(kit,'data-kit="kit"','Frontal','a frente toda')}${item(todos(k),'data-kit="all"','Completo','toda a pintura')}</div><div class="prog"><b>${np} de ${q.ppf.length}</b> peças protegidas<span>${q.ppf.map((_,i)=>`<i class="${i<np?'s':''}"></i>`).join('')}</span></div>${passo(2,'Ou marque peça por peça','Toque aqui ou direto na foto do carro.')}<div class="gr">${itens(k,q.ppf)}</div>${passo(3,'Pequenas áreas','Proteja só o que mais sofre. Fica pronto em meio dia.')}<div class="gr">${itens(k,q.peq)}</div>`+passo(4,'Faróis e lanternas fumê','Escurece a lente e deixa o visual esportivo.')+fume()+passo(5,'Acabamento da proteção','No brilho, o PPF não aparece.')+acab(k,['Brilho','não aparece'],['Fosco','pintura acetinada'])+avalia('Depende do carro e do estado da pintura. A proteção vai nos dois lados.')+saiba(k);}
  if(k==='cd')h+=passo(1,'Escolha as peças','Todas de uma vez ou só algumas.')+`<div class="gr">${item(todos(k),'data-kit="all"','Todas as peças','visual todo preto',1)}${itens(k,q.cd)}</div>`+passo(2,'Escolha o acabamento','Combine com as rodas e os detalhes do carro.')+acab(k,['Black Piano','preto brilhante'],['Preto fosco','sem reflexo'])+avalia('As peças variam conforme o modelo do carro.')+saiba(k);
  if(k==='env')h+=passo(1,'Escolha a cor','Teste à vontade. Nada muda no carro de verdade.')+`<div class="cores">${CORES.map(c=>`<button type="button" data-cor="${c[0]}" aria-pressed="${s.cor===c[0]}"><i style="--k:${c[1]}"></i>${c[0]}</button>`).join('')}</div>${passo(2,'Escolha onde aplicar','O carro inteiro ou só algumas peças.')}<div class="gr">${item(todos(k),'data-kit="all"','Carro inteiro','todas as peças',1)}${itens(k,q.env)}</div>`+passo(3,'Escolha o acabamento','Muda o jeito que a luz bate no carro.')+acab(k,['Brilho','reflexo de pintura'],['Fosco','sem reflexo'])+avalia('Depende das peças e do tamanho do carro.')+saiba(k);
- P.innerHTML=h+'</div>';P.scrollTop=topo?0:y;if(CEL()){const m=$('abas').offsetTop;if(!topo)$('sim').scrollTop=yc;else if(yc>INICIO_ABAS())$('sim').scrollTop=INICIO_ABAS();encolhe();}rola();}
-const INICIO_ABAS=()=>{const q=$('quadro').offsetHeight;return $('barra').offsetTop+$('barra').offsetHeight-q*.56;}; // no celular: rolagem em que as abas encostam na foto
-// no celular a foto encolhe ao rolar: sobra mais tela para as opções, e o carro continua inteiro à vista (a faixa do teto e o fim do piso ficam escondidos)
-function encolhe(){let k=1;if(CEL()&&C&&Z.s===1){const q=Q.offsetHeight,a=56+q*.16,b=INICIO_ABAS(),t=Math.min(1,Math.max(0,($('sim').scrollTop-a)/Math.max(1,b-a)));k=1-.25*t;}Q.style.setProperty('--en',k.toFixed(3));}
-$('sim').addEventListener('scroll',encolhe,{passive:true});addEventListener('resize',encolhe);
+ P.innerHTML=h+'</div>';P.scrollTop=topo?0:y;if(CEL()){if(!topo)$('sim').scrollTop=yc;else if(yc>INICIO_ABAS())$('sim').scrollTop=INICIO_ABAS();}rola();}
+const INICIO_ABAS=()=>{const q=$('quadro').offsetHeight;return $('barra').offsetTop+$('barra').offsetHeight-q*.84;}; // no celular: rolagem em que as abas encostam na foto
+// no celular a foto fica presa no topo, em largura total (a faixa do teto e o fim do piso ficam escondidos)
 function rola(){const P=$('painel');P.classList.toggle('rola',P.scrollHeight-P.scrollTop-P.clientHeight>10);}
 $('painel').addEventListener('scroll',rola,{passive:true});addEventListener('resize',rola);
 function tela(topo){if(!C)return;
@@ -120,7 +118,7 @@ const Z={s:1,x:0,y:0},Q=$('quadro');
 function corta(){$('cv').style.clipPath=cmp?`inset(0 0 0 ${(pos/100*Q.clientWidth-Z.x)/Z.s}px)`:'none';$('corte').style.left=pos+'%';}
 function compara(v){cmp=v;pos=50;Q.classList.toggle('cmp',v);$('comparar').setAttribute('aria-pressed',v);corta();}
 $('comparar').onclick=()=>{if(!cmp&&!Object.keys(SERV).some(conta)){aviso('Escolha um item para comparar');return;}compara(!cmp);};
-function poe(){const w=Q.clientWidth,h=Q.clientHeight;Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x));Z.y=Math.min(0,Math.max(h-h*Z.s,Z.y));$('lente').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;encolhe();$('menos').disabled=Z.s<=1;$('mais').disabled=Z.s>=4;Q.classList.toggle('perto',Z.s>1);corta();}
+function poe(){const w=Q.clientWidth,h=Q.clientHeight;Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x));Z.y=Math.min(0,Math.max(h-h*Z.s,Z.y));$('lente').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;$('menos').disabled=Z.s<=1;$('mais').disabled=Z.s>=4;Q.classList.toggle('perto',Z.s>1);corta();}
 function zoom(n,x,y){n=Math.max(1,Math.min(4,n));x=x??Q.clientWidth/2;y=y??Q.clientHeight/2;const k=n/Z.s;Z.x=x-(x-Z.x)*k;Z.y=y-(y-Z.y)*k;Z.s=n;poe();}
 $('mais').onclick=()=>zoom(Z.s+1);$('menos').onclick=()=>zoom(Z.s-1);
 const T=new Map();let g=null,foi=false;
