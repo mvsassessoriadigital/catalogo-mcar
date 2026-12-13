@@ -136,7 +136,7 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
  .foto,.lado{display:contents}
  .topo{height:56px}
  .quadro{position:sticky;top:calc(-12vw/var(--arn,1.333));z-index:4;width:100%;border-radius:0;touch-action:pan-y}.quadro.perto{touch-action:none}
- .et{top:17%}
+ .et{top:auto;bottom:10%}
  .barra{padding:12px 16px;gap:10px;flex-wrap:wrap}.seg{flex:1.2}.seg button{flex:1;height:54px;padding:0;font-size:16px}.barra .bt{flex:1;padding:0 6px;font-size:16px}.barra #azul{flex:1 0 100%;height:48px}
  #sim>*,.foto>*,.lado>*{flex:none}.dono{order:1;padding:4px 16px 18px}.lado footer{order:2;margin-top:auto}
  .abas{position:sticky;top:calc(84vw/var(--arn,1.333) - 1px);z-index:5;gap:0;background:var(--bg);border-bottom:3px solid var(--az);grid-template-columns:1fr .62fr .9fr 1.45fr}
@@ -148,9 +148,11 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
  .lei{font-size:16px;min-height:44px}.lin{padding:20px 8px 14px}.lin b{font-size:16px}.lin strong{font-size:20px}
  .cores{gap:10px 0;margin:0 -6px}.cores i{width:54px;height:54px}.cores button{font-size:14px;min-height:92px;padding:5px 0}
  .det ul{font-size:16px}.orc li{font-size:17px}.tot b{font-size:34px}.saiba dd{font-size:16px}.fatos b{font-size:18px}
- .lado footer{position:sticky;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--lin)}
- .vazio .lado footer{display:none}.painel>div>h3:first-child,.painel .linha+div>h3:first-child{margin-top:16px}
- .limpa{height:62px;font-size:16px}.vai{height:62px;font-size:26px}
+ #sim .quadro>footer{position:absolute;top:calc(12% + 2px);left:4px;z-index:3;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:0}
+ #sim .quadro>footer button{flex:none;height:44px;min-width:44px;border:6px solid transparent;border-radius:22px;background-clip:padding-box;line-height:1;white-space:nowrap}
+ #sim .quadro>footer .vai{padding:0 10px;font-size:16px;background-color:var(--wa);color:#04210f}#sim .quadro>footer .vai small{display:none}
+ #sim .quadro>footer .limpa{padding:0 8px;font:600 12px/1 Mont;background-color:rgba(5,7,11,.78);color:#fff}
+ #sim.vazio .quadro>footer{display:none}.painel>div>h3:first-child,.painel .linha+div>h3:first-child{margin-top:16px}
  /* pedido */
  .capa{padding:0;place-items:end stretch}.caixa{border-radius:16px 16px 0 0;padding:26px 18px calc(20px + env(safe-area-inset-bottom));max-height:94%;gap:0}.caixa h2{font-size:42px}#resumo li{font-size:17px}
  .qr{display:none}.zap{display:grid;place-items:center;width:100%}.fbt{margin-top:12px}.fbt .bt{flex:1 1 auto;padding:0 10px;font-size:15px}
