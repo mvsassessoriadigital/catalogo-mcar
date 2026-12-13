@@ -27,7 +27,7 @@ const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DAD
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
 let tipo=-1;
-function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><img src="img/s-${k}.jpg" alt=""><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13121907" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13121907" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
@@ -37,7 +37,7 @@ function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden
 function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13121745';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13121907';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
@@ -159,7 +159,7 @@ addEventListener('contextmenu',e=>e.preventDefault());['gesturestart','dblclick'
 window.TOTEM={carro,vista,inicio,estado:()=>S,dados:()=>D,meta:()=>C,vistaAtual:()=>V,pronto:()=>!!D&&Q.classList.contains('pronto')&&!fila};
 garagem();heroi();
 /* ---- só roda na MCar: arquivo no tablet, rede da loja ou endereço da MCar ---- */
-const CASA=!/^https?:$/.test(location.protocol)||/(^|\.)(mvsassessoriadigital\.github\.io|mcardetalhamento\.com\.br|localhost)$|^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+$/.test(location.hostname);
+const CASA=!/^https?:$/.test(location.protocol)||/(^|\.)(mvsassessoriadigital\.github\.io|catalogomcar\.mvsteste\.com\.br|mcardetalhamento\.com\.br|localhost)$|^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+$/.test(location.hostname);
 if(CASA)setTimeout(()=>{$('abre').classList.add('sai');setTimeout(()=>$('abre').remove(),500);},1300);
 else{document.querySelector('.mk').classList.add('forte');$('abre').innerHTML='<img src="img/logo-mcar.png" alt="MCar"><b>Este simulador é da MCar</b><p>Esta é uma cópia não autorizada. Fale com a MCar Detalhamento Automotivo, em Lages/SC: (49) 99103-0674.</p>';}
 })();

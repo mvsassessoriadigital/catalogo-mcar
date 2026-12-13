@@ -52,18 +52,20 @@ function mapas(p,w,letra){
  for(let k=0;k<n;k++){const j=q[k],cl=p.med>45;D1[k]=letra||p.med<12?1:Math.min(1,Math.max(0,(cf[j]-.86)/.12));L2[k]=letra||!cl?p.L[k]:(p.L[k]+2*(s1[j]||p.L[k]))/3;L6[k]=s6[j]||p.L[k];L12[k]=s12[j]||p.L[k];
   const gy=M[j+W]-M[j-W],gx=M[j+1]-M[j-1],g=Math.hypot(gx,gy);if(g>.004){const u=(gy+.7*gx)/g/1.15,t=(M[j]-cen)/lg;if(u>0)rim[k]=u*Math.exp(-t*t);}}
  return p.mp={L1:L2,L6,L12,rim,D1};}
-/* envelopamento preto: conta em luz de verdade. Brilho = preto fundo + o reflexo que o verniz da foto já tem. Fosco = carvão liso, só a sombra larga, nenhum ponto de luz */
+/* envelopamento preto: conta em luz de verdade. Brilho (black piano) = o volume liso do fosco em preto fundo + reflexo comprido e limpo do estúdio (reflexo.py) e os pontos de lâmpada. Fosco = carvão liso, só a sombra larga, nenhum ponto de luz */
 const YL=new Float32Array(1001);for(let i=0;i<=1000;i++){const f=(i/10+16)/116;YL[i]=f>.206893?f*f*f:(f-.137931)/7.787;}
 const luz=L=>YL[L<=0?0:L>=100?1000:L*10|0];
 function preta(p,w,fosco){
- const {L1,L12,rim,D1}=mapas(p,w,false),n=p.idx.length,R=new Float32Array(n),m=Math.max(1,p.med0||p.med),Ym=luz(m),esc=m<30,claro=m>55,faixa=Math.max(7,(p.p95-p.p05)*.6),chao=claro?.02:esc?0:.006;
+ const {L1,L6,L12,rim,D1}=mapas(p,w,false),n=p.idx.length,R=new Float32Array(n),m=Math.max(1,p.med0||p.med),faixa=Math.max(7,(p.p95-p.p05)*.6);
  for(let k=0;k<n;k++){const a=L1[k],b=L12[k];
   if(fosco){const d=(b-m)/faixa,u=a-b;R[k]=13.5+(d>0?4.5:5)*Math.tanh(d)+(u<0?Math.max(-6,u*.28):Math.min(.6,u*.04));continue;}
-  if(p.rf){const y=luz(a),hi=Math.max(0,y-luz(b))*D1[k];R[k]=116*fL(.0026*Math.min(1,y/Ym)+luz(p.rf[k])*1.1+Math.min(.04,hi*.16)+rim[k]*.007)-16;continue;}
-  const y=luz(a),hi=Math.max(0,y-luz(b))*D1[k],lo=Math.max(0,luz(b)-Ym)*(m<14?1:claro?.07:.16);let e=m<14?Math.max(0,y-Ym):hi*(claro?1.5:1.25)+lo;e=e*e/(e+chao);
-  R[k]=116*fL(.0028*Math.min(1,y/Ym)+e+rim[k]*(esc?.004:.022))-16;}
+  // o volume do fosco com mais contraste: fundo quase zero, a parte virada para a luz sobe lisa; por cima, o brilho das bordas e o reflexo real da foto
+  const d=(b-m)/faixa,t=Math.tanh(d),v=4+(d>0?15*t*t+3*t:2.6*t),hi=Math.max(0,luz(L6[k])-luz(b))*D1[k],f=Math.min(1,Math.max(0,(hi-.015)/.08));
+  R[k]=116*fL(luz(v)+(p.rf?luz(Math.min(99,p.rf[k])):0)+Math.min(.14,hi*.55)*f+rim[k]*rim[k]*.05)-16;}
  return R;}
 function pinta(D,p,hex,fin,modo){
+ if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<8){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
+  for(let k=0,n=idx.length;k<n;k++){const j=idx[k]*4,a=al[k],f=k*3;for(let c=0;c<3;c++)o[j+c]=a===1?q[j+c]:o[j+c]+a*(q[j+c]-F[f+c]);}return;}
  const o=D.out,[Lt,at,bt]=lab(hex),m=Math.max(1,Lt<25&&p.med0||p.med),fosco=fin==='fosco',preto=Lt<25,letra=modo==='letra',{idx,al,F}=p,{L1,L6,L12,rim,D1}=mapas(p,D.w,letra);
  const T=new Float32Array(1001*3);for(let i=0;i<=1000;i++){const Ln=i/10;let f=1-(Ln-Lt-8)/45;f=f<.25?.25:f>1?1:f;if(Ln<Lt&&Lt>1)f*=Math.min(1,.35+.65*Ln/Lt);const c=rgb(Ln,at*f,bt*f);T[i*3]=c[0];T[i*3+1]=c[1];T[i*3+2]=c[2];}
  const claro=m>55,sobe=Math.max(5,p.p98-m),peça=modo!=='';  // claro: carro branco ou prata, reflexo fraco na foto
@@ -101,6 +103,7 @@ async function abre(V,passo){ // V: {w,h,base,pecas:{id:uri},vidros:{id:uri}}
  const LAT=['capo','paralama','portas','lattras','pc','teto','colunas'].map(k=>D.p[k]).filter(Boolean);let sn=0,sm=0;LAT.forEach(p=>{sn+=p.idx.length;sm+=p.med*p.idx.length;});if(sn&&sm/sn<30)LAT.forEach(p=>{p.med0=p.med;p.med=Math.min(p.med,22);});
  /* carro de tom médio (cinza, verde-cinza): peças que caem dos dois lados do limite claro/escuro usam a mesma referência, senão o capô sai de outra cor */
  const MD=LAT.concat(['tampa','pctras','estepe'].map(k=>D.p[k]).filter(Boolean)),mm=sn?sm/sn:0;if(mm>40&&mm<60&&LAT.some(p=>p.med>55)&&LAT.some(p=>p.med<=55))MD.forEach(p=>{p.med0=p.med;p.med=Math.min(55,Math.round(mm));});
+ if(V.piano)D.piano=pix(await img(V.piano),V.w,V.h);
  if(V.reflexo){const q=pix(await img(V.reflexo),V.w,V.h);for(const k in D.p){const p=D.p[k];let s=0;const f=new Float32Array(p.idx.length);for(let i=0;i<f.length;i++)s+=f[i]=q[p.idx[i]*4]/2.55;if(s>f.length*.2||k==='pc'||k==='pctras'||k==='colunas')p.rf=f;}}
  D.img=new ImageData(V.w,V.h);D.out=D.img.data;return D;}
 /* estado -> foto pintada */
