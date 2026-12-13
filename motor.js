@@ -1,0 +1,107 @@
+/* Motor de pintura: troca a cor de cada peça na foto, no próprio tablet. Sem internet e sem bibliotecas. */
+(()=>{
+const LIN=new Float32Array(256);for(let i=0;i<256;i++){const c=i/255;LIN[i]=c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
+const gam=c=>c<=0?0:c>=1?255:255*(c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055);
+const fL=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;
+const lum=(r,g,b)=>116*fL(.2126*LIN[Math.min(255,r|0)]+.7152*LIN[Math.min(255,g|0)]+.0722*LIN[Math.min(255,b|0)])-16;
+function lab(h){const r=LIN[parseInt(h.slice(1,3),16)],g=LIN[parseInt(h.slice(3,5),16)],b=LIN[parseInt(h.slice(5,7),16)];
+ const x=fL((.4124*r+.3576*g+.1805*b)/.95047),y=fL(.2126*r+.7152*g+.0722*b),z=fL((.0193*r+.1192*g+.9505*b)/1.08883);return [116*y-16,500*(x-y),200*(y-z)];}
+function rgb(L,a,b){const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,i=f=>f>.206893?f*f*f:(f-.137931)/7.787,X=.95047*i(fx),Y=i(fy),Z=1.08883*i(fz);
+ return [gam(3.2406*X-1.5372*Y-.4986*Z),gam(-.9689*X+1.8758*Y+.0415*Z),gam(.0557*X-.204*Y+1.057*Z)];}
+function blur(src,w,h,r){let a=Float32Array.from(src),b=new Float32Array(a.length);const n=2*r+1;
+ for(let p=0;p<2;p++){
+  for(let y=0;y<h;y++){let s=0,o=y*w;for(let x=-r;x<=r;x++)s+=a[o+Math.min(w-1,Math.max(0,x))];
+   for(let x=0;x<w;x++){b[o+x]=s/n;s+=a[o+Math.min(w-1,x+r+1)]-a[o+Math.max(0,x-r)];}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=b[Math.min(h-1,Math.max(0,y))*w+x];
+   for(let y=0;y<h;y++){a[y*w+x]=s/n;s+=b[Math.min(h-1,y+r+1)*w+x]-b[Math.max(0,y-r)*w+x];}}}
+ return a;}
+const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('imagem não abriu'));i.src=u;});
+let PC=null;
+function pix(im,w,h){if(!PC)PC=document.createElement('canvas');if(PC.width!==w||PC.height!==h){PC.width=w;PC.height=h;}
+ const x=PC.getContext('2d',{willReadFrequently:true});x.clearRect(0,0,w,h);x.drawImage(im,0,0,w,h);return x.getImageData(0,0,w,h).data;}
+/* peça esparsa: só os pontos dela. Na borda guarda a cor limpa da peça (F), para não sobrar contorno da cor antiga */
+function peca(d,B,w,h,tot){
+ const n=w*h;let c=0,x0=w,x1=0,y0=h,y1=0;for(let i=0;i<n;i++)if(d[i*4+3]>3)c++;
+ if(!c)return null;
+ const idx=new Uint32Array(c),al=new Float32Array(c),F=new Float32Array(c*3),L=new Float32Array(c);let k=0;
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const a=d[i*4+3];if(a<=3)continue;
+  if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  let r=B[i*4],g=B[i*4+1],b=B[i*4+2],lk=-1;
+  /* tot entre 245 e 262: emenda de duas peças (fica a cor da foto). Fora disso é borda: o que sobra na mistura é a cor do lado de fora, nunca a da peça */
+  if(a<250&&!(tot&&tot[i]>=245&&tot[i]<=262)){let s=0,R=0,G=0,Z=0,u=0,X=0,Y=0,V=0;
+   for(let rr=2;rr<=6&&!(s&&u);rr+=2){const ds=!s,du=!u;for(let dy=-rr;dy<=rr;dy++){const yy=y+dy;if(yy<0||yy>=h)continue;for(let dx=-rr;dx<=rr;dx++){const xx=x+dx;if(xx<0||xx>=w)continue;const q=(yy*w+xx)*4,e=d[q+3];
+    if(ds&&e>=250){s++;R+=B[q];G+=B[q+1];Z+=B[q+2];}else if(du&&e<=3){u++;X+=B[q];Y+=B[q+1];V+=B[q+2];}}}}
+   const t=a/255,m=Math.min(1,t*4),lim=(v,bg)=>u?m*(v-Math.min(v,(1-t)*bg/u))/t+(1-m)*v:v;
+   if(s)lk=lum(Math.min(R/s,r/t),Math.min(G/s,g/t),Math.min(Z/s,b/t));
+   r=lim(r,X);g=lim(g,Y);b=lim(b,V);}
+  idx[k]=i;al[k]=a/255;F[k*3]=r;F[k*3+1]=g;F[k*3+2]=b;L[k]=lk>=0?lk:lum(F[k*3],F[k*3+1],F[k*3+2]);k++;}
+ const hs=new Uint32Array(101);let t=0;for(let i=0;i<c;i++)if(al[i]>.9){hs[Math.max(0,Math.min(100,Math.round(L[i])))]++;t++;}
+ const pc=q=>{let s=0;for(let i=0;i<101;i++){s+=hs[i];if(s>=t*q)return i;}return 100;};
+ return {idx,al,F,L,x0,x1,y0,y1,p05:pc(.05),med:pc(.5),p95:pc(.95),p98:pc(.98)};}
+/* mapas da peça: claridade suave (r 6 e 12), detalhe limpo e luz da aresta de cima (o reflexo que faz o preto parecer brilhante) */
+function mapas(p,w,letra){
+ if(p.mp)return p.mp;const P=10,W=p.x1-p.x0+1+2*P,H=p.y1-p.y0+1+2*P,a=new Float32Array(W*H),m=new Float32Array(W*H),n=p.idx.length,q=new Uint32Array(n);
+ for(let k=0;k<n;k++){const i=p.idx[k],j=q[k]=((i/w|0)-p.y0+P)*W+i%w-p.x0+P;const v=p.med>45&&p.L[k]<p.med-22?.04:1;a[j]=p.L[k]*p.al[k]*v;m[j]=p.al[k]*v;}
+ const borra=r=>{const A=blur(a,W,H,r),M=blur(m,W,H,r);for(let i=0;i<A.length;i++)A[i]=M[i]>.02?A[i]/M[i]:0;return A;};
+ const s6=borra(6),s12=borra(12),L1=p.L,L6=new Float32Array(n),L12=new Float32Array(n),rim=new Float32Array(n);
+ let area=0;for(let k=0;k<n;k++)area+=p.al[k];
+ const s1=borra(1),cf=blur(m,W,H,2),L2=new Float32Array(n),D1=new Float32Array(n);
+ for(let k=0;k<n;k++)m[q[k]]=p.al[k];
+ if(p.med>55&&!letra){const hb=blur(m,W,H,12);for(let j=0;j<m.length;j++)if(hb[j]>.8)m[j]=1;} // adesivo pequeno na porta não ganha luz de aresta
+ const r=letra?1:Math.max(2,Math.min(8,Math.round(area/Math.max(W,H)*.16))),M=blur(m,W,H,r),cen=letra?.6:.8,lg=letra?.25:.13;
+ for(let k=0;k<n;k++){const j=q[k],cl=p.med>45;D1[k]=letra||p.med<12?1:Math.min(1,Math.max(0,(cf[j]-.86)/.12));L2[k]=letra||!cl?p.L[k]:(p.L[k]+2*(s1[j]||p.L[k]))/3;L6[k]=s6[j]||p.L[k];L12[k]=s12[j]||p.L[k];
+  const gy=M[j+W]-M[j-W],gx=M[j+1]-M[j-1],g=Math.hypot(gx,gy);if(g>.004){const u=(gy+.7*gx)/g/1.15,t=(M[j]-cen)/lg;if(u>0)rim[k]=u*Math.exp(-t*t);}}
+ return p.mp={L1:L2,L6,L12,rim,D1};}
+function pinta(D,p,hex,fin,modo){
+ const o=D.out,[Lt,at,bt]=lab(hex),m=Math.max(1,Lt<25&&p.med0||p.med),fosco=fin==='fosco',preto=Lt<25,letra=modo==='letra',{idx,al,F}=p,{L1,L6,L12,rim,D1}=mapas(p,D.w,letra);
+ const T=new Float32Array(1001*3);for(let i=0;i<=1000;i++){const Ln=i/10;let f=1-(Ln-Lt-8)/45;f=f<.25?.25:f>1?1:f;if(Ln<Lt&&Lt>1)f*=Math.min(1,.35+.65*Ln/Lt);const c=rgb(Ln,at*f,bt*f);T[i*3]=c[0];T[i*3+1]=c[1];T[i*3+2]=c[2];}
+ const claro=m>55,sobe=Math.max(5,p.p98-m),peça=modo!=='';  // claro: carro branco ou prata, reflexo fraco na foto
+ const gs=Math.min(peça?3:2.4,Math.max(.6,(peça?30:32)/sobe)),gd=claro?4.5:m>30?2:1.1,ga=letra?34:peça?38:claro?12:0,K=letra?46:modo==='espelho'?55:85,s=100-Lt;
+ const piso=!claro&&Lt>50?m*.5:0;  // cor clara em carro escuro: sombra funda da foto não vira mancha
+ for(let k=0,n=idx.length;k<n;k++){const l12=Math.max(L12[k],piso),l6=Math.max(L6[k],piso),dt0=L1[k]-L12[k],dt=dt0>.6?(dt0-.6)*D1[k]:dt0<-.6?dt0+.6:0;let Ln;
+  if(letra)Ln=fosco?8+15*Math.pow(L1[k]/100,1.2):4+27*Math.pow(L1[k]/100,1.6)+rim[k]*6;  // emblema: a própria foto escurecida, então continua legível
+  else if(fosco){const d=l6-m;Ln=Lt+(preto?(d>0?d*.2:d*.12)+dt*.12+(letra?9+rim[k]*16:peça?rim[k]*5:0):(claro?Lt*(Math.pow(L6[k]/m,1.7)-1):d*(d>0?.35:.5))+dt*.45);}
+  else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*.035);if(letra)Ln+=6;}
+  else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?1:1.7)-1)+dt*(dt>0?2.4:.9):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55+dt*.9;Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
+  let q=Ln*10|0;q=(q<0?0:q>1000?1000:q)*3;const j=idx[k]*4,a=al[k],f=k*3;
+  if(a===1){o[j]=T[q];o[j+1]=T[q+1];o[j+2]=T[q+2];}
+  else{o[j]+=a*(T[q]-F[f]);o[j+1]+=a*(T[q+1]-F[f+1]);o[j+2]+=a*(T[q+2]-F[f+2]);}}}
+function vidro(D,p,t,f){const o=D.out,h=.5*(1-t),{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c];o[j+c]=v+a*(v*f[c]+Math.max(0,v-150)*h-v);}}}
+function fume(D,p){const o=D.out,{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c];o[j+c]=v+a*(v*.34+Math.max(0,v-200)*.35-v);}}}
+function ppf(D,ps,fosco,azul){
+ const n=D.w*D.h,key=ps.map(p=>p.id).join();let U=D.U;
+ if(D.uk!==key){U=new Float32Array(n);let y0=D.h,y1=0;ps.forEach(p=>{for(let k=0;k<p.idx.length;k++){const i=p.idx[k];if(p.al[k]>U[i])U[i]=p.al[k];}y0=Math.min(y0,p.y0);y1=Math.max(y1,p.y1);});
+  y0=Math.max(0,y0-4);y1=Math.min(D.h-1,y1+4);let s=U.subarray(y0*D.w,(y1+1)*D.w);const t=D.p.letreiro;if(t){s=s.slice();const z=y0*D.w;for(let k=0;k<t.idx.length;k++){const i=t.idx[k]-z;if(i>=0&&i<s.length&&t.al[k]>s[i])s[i]=t.al[k];}} /* o brilho da borda do filme não contorna letra por letra */
+  U.b=blur(s,D.w,y1-y0+1,2);U.y0=y0;U.y1=y1;D.U=U;D.uk=key;}
+ const o=D.out;
+ if(fosco)ps.forEach(p=>{const S=mapas(p,D.w,false).L6;for(let k=0;k<p.idx.length;k++){const j=p.idx[k]*4,a=p.al[k],g=p.L[k]>1?Math.min(1.5,Math.max(.4,(S[k]+(p.L[k]-S[k])*.35)/p.L[k])):1;for(let c=0;c<3;c++)o[j+c]+=a*(o[j+c]*(g*.93)+12-o[j+c]);}});
+ if(azul){const b=U.b,z=U.y0*D.w;for(let i=z,f=(U.y1+1)*D.w;i<f;i++){const A=U[i],B=b[i-z];if(!A&&!B)continue;const j=i*4,e=A*Math.max(0,4*B*(1-B)-.25)*.6,t=A*.42;
+  o[j]=(o[j]*(1-t)+70*t)*(1-e)+190*e;o[j+1]=(o[j+1]*(1-t)+155*t)*(1-e)+225*e;o[j+2]=(o[j+2]*(1-t)+255*t)*(1-e)+255*e;}}}
+async function abre(V,passo){ // V: {w,h,base,pecas:{id:uri},vidros:{id:uri}}
+ const D={w:V.w,h:V.h,p:{},v:{}};D.B=new Uint8ClampedArray(pix(await img(V.base),V.w,V.h));
+ const l=[...Object.entries(V.pecas).map(e=>['p',...e]),...Object.entries(V.vidros).map(e=>['v',...e])];let f=0;
+ /* soma das peças: no encontro de duas a cor de fundo é a da própria foto, e a emenda não aparece */
+ const tot=new Uint16Array(V.w*V.h),im={};for(const [t,id,u] of l){im[t+id]=await img(u);if(t==='p'&&id!=='quinas'&&id!=='conchas'&&id!=='farol'){const d=pix(im[t+id],V.w,V.h);for(let i=0;i<tot.length;i++)tot[i]+=d[i*4+3];}}
+ for(const [t,id] of l){const x=peca(pix(im[t+id],V.w,V.h),D.B,V.w,V.h,t==='p'?tot:null);if(x){x.id=id;D[t][id]=x;}passo&&passo(++f/l.length);await new Promise(r=>setTimeout(r));}
+ /* carro escuro: peça estreita só com reflexo (capô visto de lado) não pode ser tratada como pintura clara */
+ const LAT=['capo','paralama','portas','lattras','pc','teto','colunas'].map(k=>D.p[k]).filter(Boolean);let sn=0,sm=0;LAT.forEach(p=>{sn+=p.idx.length;sm+=p.med*p.idx.length;});if(sn&&sm/sn<30)LAT.forEach(p=>{p.med0=p.med;p.med=Math.min(p.med,22);});
+ /* carro de tom médio (cinza, verde-cinza): peças que caem dos dois lados do limite claro/escuro usam a mesma referência, senão o capô sai de outra cor */
+ const MD=LAT.concat(['tampa','pctras','estepe'].map(k=>D.p[k]).filter(Boolean)),mm=sn?sm/sn:0;if(mm>40&&mm<60&&LAT.some(p=>p.med>55)&&LAT.some(p=>p.med<=55))MD.forEach(p=>{p.med0=p.med;p.med=Math.min(55,Math.round(mm));});
+ D.img=new ImageData(V.w,V.h);D.out=D.img.data;return D;}
+/* estado -> foto pintada */
+const TOM={70:.85,35:.48,20:.26,5:.12};
+function render(D,S,cv,opt={}){
+ D.out.set(D.B);const cor={};
+ if(S.env.on)for(const p in S.env.p)if(S.env.p[p]&&D.p[p])cor[p]=[S.env.hex,S.env.fin,''];
+ if(S.cd.on)for(const p in S.cd.p)if(S.cd.p[p]&&D.p[p])cor[p]=['#08090b',S.cd.fin,/^(emb|letra|simb)/.test(p)?'letra':p==='espelho'?'espelho':'piano'];
+ for(const p in cor)if(D.p[p+'2'])cor[p+'2']=cor[p];  // parte clara da mesma peça (ripas da grade): acompanha, com o próprio ponto de preto
+ // peças grandes primeiro, emblemas por cima
+ Object.keys(cor).sort((a,b)=>(cor[a][2]==='letra')-(cor[b][2]==='letra')).forEach(p=>pinta(D,D.p[p],...cor[p]));
+ if(S.pel.on){const pb=S.pel.pb,ex=pb?1-.22*(1-TOM[pb]):1;for(const z in D.v){const frente=z==='pb',g=frente?pb:S.pel.dia;if(!g&&(frente||ex===1))continue;
+  const t=(g?TOM[g]*(!frente&&g<=35?.78:1):1)*(frente?1:ex);vidro(D,D.v[z],t,g===70?[t*.86,t*.95,Math.min(1,t*1.1)]:[t,t+1/255,Math.min(1,t+3/255)]);}}
+ if(S.ppf.on){if(S.ppf.fume&&D.p.farol)fume(D,D.p.farol);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
+ if(cv.width!==D.w||cv.height!==D.h){cv.width=D.w;cv.height=D.h;}cv.getContext('2d').putImageData(D.img,0,0);}
+function acha(D,x,y,lista,vidros){const i=y*D.w+x;let m='',ma=.4;const T=vidros?D.v:D.p;
+ for(const p of lista){const q=T[p];if(!q||x<q.x0||x>q.x1||y<q.y0||y>q.y1)continue;let a=0,b=q.idx.length-1;while(a<=b){const c=(a+b)>>1;if(q.idx[c]===i){if(q.al[c]>ma){m=p;ma=q.al[c];}break;}if(q.idx[c]<i)a=c+1;else b=c-1;}if(m)break;}return m;}
+window.MOTOR={abre,render,acha};
+})();

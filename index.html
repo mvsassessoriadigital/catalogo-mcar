@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<!-- © 2026 MCar Detalhamento Automotivo (Lages/SC). Todos os direitos reservados.
+     Simulador exclusivo da MCar (@mcardetalhamento). Proibido copiar, publicar ou usar por terceiros. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Monte o seu carro · MCar</title>
+<meta name="theme-color" content="#05070b"><meta name="robots" content="noindex">
+<meta name="copyright" content="© 2026 MCar Detalhamento Automotivo. Todos os direitos reservados.">
+<link rel="icon" href="img/logo-mcar.png">
+<link rel="stylesheet" href="totem.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="mkp" width="400" height="230" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><g font-family="Barlow,Arial Narrow,sans-serif" fill="#fff" stroke="#05070b" stroke-opacity=".55" paint-order="stroke"><text x="10" y="70" font-size="58" stroke-width="3">MCAR</text><text x="12" y="98" font-size="22" stroke-width="2">@mcardetalhamento</text><text x="210" y="185" font-size="58" stroke-width="3">MCAR</text><text x="212" y="213" font-size="22" stroke-width="2">@mcardetalhamento</text></g></pattern></defs></svg>
+<div class="abre" id="abre"><img src="img/logo-mcar.png" alt="MCar Detalhamento Automotivo"><b>Simulador oficial MCar</b><p>© 2026 MCar Detalhamento Automotivo. Todos os direitos reservados.</p></div>
+<main id="inicio" class="tela">
+  <div class="palco" id="palco"><img id="hA" alt=""><img id="hD" alt=""><i id="fio"></i><svg class="mk" viewBox="0 0 1208 906" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1208" height="906" fill="url(#mkp)"/></svg></div>
+  <header><img class="logo" src="img/logo-mcar.png" alt="MCar Detalhamento Automotivo"></header>
+  <div class="chamada"><h1>Monte o seu carro</h1><p>Toque no modelo e veja como ele fica.</p></div>
+  <nav class="garagem" id="garagem" aria-label="Escolha o carro"></nav>
+</main>
+
+<main id="sim" class="tela" hidden>
+  <header class="topo"><button type="button" class="volta" id="volta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Carros</button><h2 id="nome"></h2><img class="logo" src="img/logo-mcar.png" alt="MCar"></header>
+  <section class="foto" aria-label="Foto do carro">
+    <div class="quadro" id="quadro">
+      <div class="lente" id="lente"><img id="base" alt=""><canvas id="cv"></canvas><svg class="mk" viewBox="0 0 1208 906" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1208" height="906" fill="url(#mkp)"/></svg></div>
+      <span class="et a">Original</span><span class="et d">Seu projeto</span>
+      <div class="corte" id="corte"><i></i><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></b></div>
+      <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+      <div class="carga" id="carga"><i></i></div>
+    </div>
+    <div class="barra"><div class="seg" id="vistas" role="group" aria-label="Vista"></div>
+      <button type="button" class="bt" id="comparar" aria-pressed="false">Antes e depois</button>
+      <button type="button" class="bt" id="azul" aria-pressed="true" hidden><i></i>PPF em azul</button>
+      <span class="zoom"><button type="button" class="bt q" id="menos" aria-label="Afastar" disabled>−</button><button type="button" class="bt q" id="mais" aria-label="Aproximar">+</button></span></div>
+    <p class="dono"><b>Simulador oficial da MCar</b> © @mcardetalhamento · Direitos reservados</p>
+  </section>
+  <section class="lado">
+    <nav class="abas" id="abas" role="tablist" aria-label="Serviços"></nav>
+    <div class="painel" id="painel" role="tabpanel"></div>
+    <footer><button type="button" class="limpa" id="limpa">Limpar</button><button type="button" class="vai" id="vai" disabled>Escolha um item</button></footer>
+  </section>
+</main>
+
+<div class="capa" id="fim" hidden role="dialog" aria-modal="true" aria-labelledby="fimt"><div class="caixa">
+  <div><h2 id="fimt">Seu projeto</h2><p class="sub" id="fimc"></p><ul id="resumo"></ul><div class="fbt"><button type="button" class="bt" id="continua">Continuar montando</button><button type="button" class="bt" id="acaba">Voltar ao início</button></div></div>
+  <div class="qr"><canvas id="qr" aria-label="QR Code do pedido"></canvas><p>Aponte a câmera do seu celular e peça o orçamento no WhatsApp.</p></div>
+</div></div>
+<div class="capa" id="ocioso" hidden role="alertdialog" aria-modal="true" aria-labelledby="oct"><div class="caixa peq"><h2 id="oct">Ainda está aí?</h2><p class="sub">Voltando ao início em <b id="seg">15</b> segundos.</p><button type="button" class="vai" id="fico">Continuar</button></div></div>
+
+<script src="motor.js"></script><script src="qr.js"></script><script src="carros/lista.js"></script><script src="totem.js"></script>
+</body></html>
