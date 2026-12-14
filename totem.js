@@ -27,7 +27,7 @@ const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DAD
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
 let tipo=-1;
-function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13122051" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13122051" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=13122114" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=13122114" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
@@ -37,7 +37,7 @@ function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden
 function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13122051';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=13122114';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
@@ -98,7 +98,7 @@ $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=
  else if(d.teto){s.teto=+d.teto;s.on=!!(s.dia||s.pb||s.teto);}
  else if(d.p){const v=!s.p[d.p],o=v&&onde(d.p);liga(aba,d.p,v);if(!conta(aba))s.on=false;if(o){vista(o);return;}}
  else if(d.kit){const v=b.getAttribute('aria-pressed')!=='true',l=d.kit==='kit'?C.serv.kit:d.kit==='ess'?['pc','farol','espelho']:q;q.forEach(p=>liga(aba,p,v&&l.includes(p)));if(!conta(aba))s.on=false;}
- else if(d.fu){s[d.fu]=+d.g;s.on=!!(s.ff||s.fl||sel('ppf').length);const p=d.fu==='ff'?'farol':'lanterna',o=s[d.fu]&&onde(p);if(o){vista(o);return;}}
+ else if(d.fu){s[d.fu]=+d.g;s.on=!!(s.ff||s.fl||sel('ppf').length);const p=d.fu==='ff'?'farol':'lanterna',v=d.fu==='ff'?'frente':'traseira',o=s[d.fu]&&(tem(v,p)?(V===v?'':v):onde(p));if(o){vista(o);return;}}
  else if(d.fin)s.fin=d.fin;
  else if(d.cor){s.cor=d.cor;s.hex=CORES.find(c=>c[0]===d.cor)[1];if(sel('env').length)s.on=true;else aviso('Agora escolha onde aplicar');}
  tela();};
