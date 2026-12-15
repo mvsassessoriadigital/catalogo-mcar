@@ -110,6 +110,7 @@ async function abre(V,passo){ // V: {w,h,base,pecas:{id:uri},vidros:{id:uri}}
 const TOM={70:.85,50:.65,35:.48,20:.26,5:.12};
 function render(D,S,cv,opt={}){
  D.out.set(D.B);const cor={};
+ if(opt.car)for(const p of opt.car.l)if(D.p[p])cor[p]=[opt.car.hex,'brilho','']; // cor do carro do cliente: a pintura toda, e o envelopamento e o chrome delete vêm por cima
  if(S.env.on)for(const p in S.env.p)if(S.env.p[p]&&D.p[p])cor[p]=[S.env.hex,S.env.fin,''];
  if(S.cd.on)for(const p in S.cd.p)if(S.cd.p[p]&&D.p[p])cor[p]=['#08090b',S.cd.fin,/^(emb|letra|simb)/.test(p)?'letra':p==='espelho'?'espelho':'piano'];
  for(const p in cor)if(D.p[p+'2'])cor[p+'2']=cor[p];  // parte clara da mesma peça (ripas da grade): acompanha, com o próprio ponto de preto

@@ -3,6 +3,7 @@ const OCIOSO=90,AVISO=15,WA='5549991030674'; // segundos parado até perguntar; 
 const NOME={capo:['Capô','tampa do motor'],paralama:['Para-lamas','em volta da roda da frente'],pc:['Para-choque','onde mais bate pedra'],farol:['Faróis','evita amarelar'],espelho:['Retrovisores','capa dos espelhos'],portas:['Portas','a lateral toda'],lattras:['Lateral traseira','atrás das portas'],teto:['Teto','o teto inteiro'],colunas:['Colunas','ao lado do para-brisa'],quinas:['Quinas das portas','evita marca ao encostar na parede'],conchas:['Conchas das maçanetas','contra unha, chave e anel'],
  emblema:['Emblema','da grade'],grade:['Friso da grade','a barra cromada'],protecao:['Proteção inferior','peça prata embaixo'],frisos:['Frisos dos vidros','contorno cromado'],macanetas:['Maçanetas','as peças cromadas'],rack:['Rack do teto','as barras prata'],estribo:['Estribo','a barra lateral'],saida:['Aplique lateral','peça do para-lama']};
 const SERV={pel:['Películas','Filme no vidro que barra o calor, protege da luz UV e dá privacidade.','Menos calor e mais privacidade'],ppf:['PPF','Película transparente sobre a pintura. Protege de pedrinha, risco e abrasão do dia a dia.','Protege a pintura de pedra e risco'],cd:['Chrome delete','Cobre as peças cromadas com película preta, por cima da peça original.','O cromado vira preto'],env:['Envelopamento','Película de cor por cima da pintura original, que fica preservada embaixo.','Troca a cor do carro']};
+const CDN={teto:['Friso do teto','o filete cromado do teto'],colunas:['Friso das colunas','o filete cromado das colunas']}; // no chrome delete, teto e colunas são só os frisos, não a pintura
 const TIPO=['Hatch e sedã','SUV','Picape'];
 const CORES=[['Preto','#0b0c0e'],['Branco','#e6e9ec'],['Prata','#b4b9bf'],['Nardo','#7c7e7f'],['Grafite','#3f444b'],['Vermelho','#b3121c'],['Laranja','#e0610f'],['Amarelo','#e6b812'],['Azul','#1b50bd'],['Verde','#4b5a3b']];
 /* ---- informações e valores do catálogo da MCar (mudou no catálogo, mude aqui) ---- */
@@ -20,14 +21,14 @@ const SAIBA={pel:[['Fica pronto em 1 dia','Deixe o carro pela manhã e retire no
 const FATOS={pel:[['99%','bloqueio UV'],['Até 70%','menos calor'],['Até 10 anos','de duração']],cd:[['Por cima','a peça fica guardada'],['Brilho','ou fosco'],['Por peça','ou todas juntas']],env:[['10 cores','para testar'],['Brilho','ou fosco'],['Por peça','ou carro inteiro']],ppf:[['Até 10 anos','de garantia'],['Garware','filme de referência'],['Meio dia','áreas pequenas']]};
 const brl=n=>'R$ '+n.toLocaleString('pt-BR'),CEL=()=>innerWidth<=700&&innerHeight>innerWidth;
 function valor(){const s=S.pel,q=LIN[s.linha],p=C.porte;if(!s.on)return {dia:0,pb:0,teto:0,total:0};const v={dia:s.dia?q.l[p]:0,pb:s.pb?q.f[p]:0,teto:s.teto?Math.round(q.f[p]*(s.teto===1?.5:1)):0};v.total=v.dia+v.pb+v.teto;return v;}
-const $=i=>document.getElementById(i),novo=()=>({pel:{on:false,dia:0,pb:0,teto:0,linha:'ceramica'},ppf:{on:false,p:{},fin:'brilho',ff:0,fl:0},cd:{on:false,p:{},fin:'brilho'},env:{on:false,p:{},fin:'brilho',hex:'',cor:''}});
+const $=i=>document.getElementById(i),novo=()=>({pel:{on:false,dia:0,pb:0,teto:0,linha:'ceramica'},ppf:{on:false,p:{},fin:'brilho',ff:0,fl:0},cd:{on:false,p:{},fin:'brilho'},env:{on:false,p:{},fin:'brilho',hex:'',cor:''},car:{hex:'',cor:''}});
 let C=null,V='',D=null,S=novo(),aba='pel',azul=true,cmp=false,pos=50,fila=0,pedido=0;
 const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DADOS[o.id]=o;
 
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
 let tipo=-1;
-function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=15121041" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=15121041" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=15121330" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=15121330" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
@@ -37,7 +38,7 @@ function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden
 function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=15121041';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=15121330';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
@@ -48,16 +49,16 @@ async function vista(v){const eu=++pedido,X=C.vistas[v],Qd=$('quadro');V=v;D=nul
  if(!X.D){for(const c in DADOS)if(DADOS[c]!==C)for(const u in DADOS[c].vistas)delete DADOS[c].vistas[u].D; // só um carro na memória
   $('carga').style.setProperty('--p','4%');X.D=await MOTOR.abre(X,p=>{if(eu===pedido)$('carga').style.setProperty('--p',p*100+'%');});}
  if(eu!==pedido)return;D=X.D;pinta();}
-function pinta(){if(fila)return;fila=requestAnimationFrame(()=>{fila=0;if(!D)return;MOTOR.render(D,S,$('cv'),{azul:azul&&aba==='ppf'});$('quadro').classList.add('pronto');});}
+function pinta(){if(fila)return;fila=requestAnimationFrame(()=>{fila=0;if(!D)return;MOTOR.render(D,S,$('cv'),{azul:azul&&aba==='ppf',car:S.car.hex?{hex:S.car.hex,l:C.serv.env}:null});$('quadro').classList.add('pronto');});}
 
 /* ---- painel ---- */
-const nm=p=>(C.nomes&&C.nomes[p])||NOME[p]||[p,''];
+const nm=(p,k)=>(C.nomes&&C.nomes[p])||(k==='cd'&&CDN[p])||NOME[p]||[p,''];
 const sel=k=>Object.keys(S[k].p).filter(p=>S[k].p[p]);
 const conta=k=>!S[k].on?0:k==='pel'?(S.pel.dia?1:0)+(S.pel.pb?1:0)+(S.pel.teto?1:0):sel(k).length+(k==='ppf'?(S.ppf.ff?1:0)+(S.ppf.fl?1:0):0);
 const tem=(v,p)=>p in C.vistas[v].pecas;
 const onde=p=>tem(V,p)?'':(Object.keys(C.vistas).find(v=>tem(v,p))||'');
 const item=(on,att,t,d,l)=>`<button type="button" class="it${l?' l':''}" ${att} aria-pressed="${!!on}">${t}<small>${d}</small></button>`;
-const itens=(k,ps)=>ps.map(p=>{const o=onde(p);return item(S[k].p[p],`data-p="${p}"`,nm(p)[0],o?'vista '+C.vistas[o].nome.toLowerCase():nm(p)[1]);}).join('');
+const itens=(k,ps)=>ps.map(p=>{const o=onde(p);return item(S[k].p[p],`data-p="${p}"`,nm(p,k)[0],o?'vista '+C.vistas[o].nome.toLowerCase():nm(p,k)[1]);}).join('');
 const passo=(n,t,s)=>`<div class="passo"><i>${n}</i><div><h3>${t}</h3><p>${s}</p></div></div>`;
 const acab=(k,a,b)=>`<div class="gr dois">${item(S[k].fin==='brilho','data-fin="brilho"',a[0],a[1])}${item(S[k].fin==='fosco','data-fin="fosco"',b[0],b[1])}</div>`;
 const tons=(z,t)=>`<h4 class="zona">${t}<b>${S.pel[z]?S.pel[z]+'%':'Sem película'}</b></h4><div class="tons" role="group" aria-label="${t}">${[[0,'Sem',0,'original'],[70,'70%',.2,'quase claro'],[50,'50%',.4,'leve'],[35,'35%',.55,'médio'],[20,'20%',.76,'escuro'],[5,'5%',.94,'mais escuro']].map(o=>`<button type="button" data-z="${z}" data-g="${o[0]}" aria-pressed="${S.pel[z]===o[0]}"><i style="--e:${o[2]}"></i>${o[1]}<small>${o[3]}</small></button>`).join('')}</div>${lei(z)}`;
@@ -74,7 +75,8 @@ const fatos=k=>`<div class="fatos">${FATOS[k].map(f=>`<div><b>${f[0]}</b>${f[1]}
 const saiba=k=>`<h3>Bom saber</h3><dl class="saiba">${SAIBA[k].map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>`;
 const todos=(k,l=C.serv[k])=>l.every(p=>S[k].p[p]);
 function painel(topo){const k=aba,s=S[k],q=C.serv,P=$('painel'),y=P.scrollTop,yc=$('sim').scrollTop,cheio=k==='pel'?s.dia||s.pb||s.teto:sel(k).length||s.ff||s.fl;
- let h=`<div class="linha"><p class="oque">${SERV[k][1]}</p>${cheio?`<button type="button" class="chave" role="switch" aria-checked="${s.on}" aria-label="${SERV[k][0]} no projeto" data-chave="1"></button>`:''}</div>${fatos(k)}<div class="${cheio&&!s.on?'fora':''}">`;
+ const corcar=`<div class="corcar"><h4 class="zona">Cor do seu carro<b>${S.car.cor||'Da foto'}</b></h4><div class="rol" role="group" aria-label="Cor do seu carro"><button type="button" data-car="" aria-pressed="${!S.car.cor}"><i style="--k:conic-gradient(#e6e9ec,#b4b9bf,#3f444b,#e6e9ec)"></i>Da foto</button>${CORES.map(c=>`<button type="button" data-car="${c[0]}" aria-pressed="${S.car.cor===c[0]}"><i style="--k:${c[1]}"></i>${c[0]}</button>`).join('')}</div></div>`;
+ let h=corcar+`<div class="linha"><p class="oque">${SERV[k][1]}</p>${cheio?`<button type="button" class="chave" role="switch" aria-checked="${s.on}" aria-label="${SERV[k][0]} no projeto" data-chave="1"></button>`:''}</div>${fatos(k)}<div class="${cheio&&!s.on?'fora':''}">`;
  if(k==='pel'){const vd=new Set(Object.values(C.vistas).flatMap(v=>Object.keys(v.vidros)));h+=passo(1,'Escolha o tom','O número é a luz que passa pelo vidro. Menor é mais escuro e dá mais privacidade.')+(vd.has('pb')?tons('pb','Para-brisa'):'')+(vd.has('dia')?tons('dia','Laterais e traseiro'):'')+(vd.has('dia')?dentro():'')+passo(2,'Escolha a linha','Muda quanto calor a película barra e quanto tempo ela dura.')+linhas()+detalhe()+passo(3,'Seu carro tem teto solar?','Ele é cobrado à parte, com base no para-brisa.')+tetos()+passo(4,'Seu orçamento','Calculado com o que você escolheu acima.')+orca()+saiba(k);}
  if(k==='ppf'){const E=['pc','farol','espelho'].filter(p=>q.ppf.includes(p)),ess=E.every(p=>s.p[p])&&q.ppf.filter(p=>s.p[p]).length===E.length,kit=todos(k,q.kit)&&q.ppf.filter(p=>s.p[p]).length===q.kit.length;
   const np=sel(k).filter(p=>q.ppf.includes(p)).length;h+=passo(1,'Escolha o pacote','As peças protegidas aparecem em azul na foto.')+`<div class="gr tres">${item(ess,'data-kit="ess"','Essencial',E.length+' peças')}${item(kit,'data-kit="kit"','Frontal','a frente toda')}${item(todos(k),'data-kit="all"','Completo','toda a pintura')}</div><div class="prog"><b>${np} de ${q.ppf.length}</b> peças protegidas<span>${q.ppf.map((_,i)=>`<i class="${i<np?'s':''}"></i>`).join('')}</span></div>${passo(2,'Ou marque peça por peça','Toque aqui ou direto na foto do carro.')}<div class="gr">${itens(k,q.ppf)}</div>${passo(3,'Pequenas áreas','Proteja só o que mais sofre. Fica pronto em meio dia.')}<div class="gr">${itens(k,q.peq)}</div>`+passo(4,'Faróis e lanternas fumê','Escurece a lente e deixa o visual esportivo.')+fume()+passo(5,'Acabamento da proteção','No brilho, o PPF não aparece.')+acab(k,['Brilho','não aparece'],['Fosco','pintura acetinada'])+avalia('Depende do carro e do estado da pintura. A proteção vai nos dois lados.')+saiba(k);}
@@ -92,7 +94,8 @@ function tela(topo){if(!C)return;
  $('azul').hidden=!(aba==='ppf'&&S.ppf.on&&sel('ppf').length);$('azul').setAttribute('aria-pressed',azul);painel(topo);pinta();}
 function liga(k,p,v){const s=S[k];s.p[p]=v;s.on=true;if(k==='env'&&!s.hex){s.cor=CORES[0][0];s.hex=CORES[0][1];}}
 $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=S[aba],d=b.dataset,q=C.serv[aba]||[];
- if(d.chave)s.on=!s.on;
+ if('car' in d){const c=CORES.find(c=>c[0]===d.car);S.car=c?{cor:c[0],hex:c[1]}:{hex:'',cor:''};aviso(c?'Cor do seu carro: '+c[0]:'Cor da foto');}
+ else if(d.chave)s.on=!s.on;
  else if(d.z){s[d.z]=+d.g;s.on=!!(s.dia||s.pb||s.teto);}
  else if(d.linha){s.linha=d.linha;if(!s.dia&&!s.pb&&!s.teto)aviso(LIN[d.linha].n+': agora escolha o tom');}
  else if(d.teto){s.teto=+d.teto;s.on=!!(s.dia||s.pb||s.teto);}
@@ -104,7 +107,7 @@ $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=
  tela();};
 $('abas').onclick=e=>{const b=e.target.closest('[data-aba]');if(b){aba=b.dataset.aba;$('aviso').classList.remove('on');tela(true);}};
 $('vistas').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==V)vista(b.dataset.v);};
-$('limpa').onclick=()=>{S=novo();compara(false);tela();aviso('Tudo limpo');};
+$('limpa').onclick=()=>{const k=S.car;S=novo();S.car=k;compara(false);tela();aviso('Tudo limpo');};
 $('azul').onclick=()=>{azul=!azul;tela();};
 $('volta').onclick=escolhe;$('capa').onclick=inicio;
 $('servs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;aba=b.dataset.s;cheia();escolhe();};
@@ -117,7 +120,7 @@ let at;function aviso(t){const n=$('aviso');n.textContent=t;n.classList.add('on'
 const Z={s:1,x:0,y:0},Q=$('quadro');
 function corta(){$('cv').style.clipPath=cmp?`inset(0 0 0 ${(pos/100*Q.clientWidth-Z.x)/Z.s}px)`:'none';$('corte').style.left=pos+'%';}
 function compara(v){cmp=v;pos=50;Q.classList.toggle('cmp',v);$('comparar').setAttribute('aria-pressed',v);corta();}
-$('comparar').onclick=()=>{if(!cmp&&!Object.keys(SERV).some(conta)){aviso('Escolha um item para comparar');return;}compara(!cmp);};
+$('comparar').onclick=()=>{if(!cmp&&!S.car.cor&&!Object.keys(SERV).some(conta)){aviso('Escolha um item para comparar');return;}compara(!cmp);};
 function poe(){const w=Q.clientWidth,h=Q.clientHeight;Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x));Z.y=Math.min(0,Math.max(h-h*Z.s,Z.y));$('lente').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;$('menos').disabled=Z.s<=1;$('mais').disabled=Z.s>=4;Q.classList.toggle('perto',Z.s>1);corta();}
 function zoom(n,x,y){n=Math.max(1,Math.min(4,n));x=x??Q.clientWidth/2;y=y??Q.clientHeight/2;const k=n/Z.s;Z.x=x-(x-Z.x)*k;Z.y=y-(y-Z.y)*k;Z.s=n;poe();}
 $('mais').onclick=()=>zoom(Z.s+1);$('menos').onclick=()=>zoom(Z.s-1);
@@ -135,16 +138,16 @@ function perto(x,y,l,vd){let p=MOTOR.acha(D,x,y,l,vd);const k=D.w/Q.clientWidth/
 function toca(fx,fy){const x=Math.min(D.w-1,fx*D.w|0),y=Math.min(D.h-1,fy*D.h|0);
  if(aba==='pel'){const z=MOTOR.acha(D,x,y,Object.keys(D.v),true);if(!z){aviso('Toque em um vidro');return;}const q=z==='pb'?'pb':'dia',s=S.pel;s[q]=s[q]?0:35;s.on=!!(s.dia||s.pb||s.teto);aviso((q==='pb'?'Para-brisa: ':'Laterais: ')+(s[q]?s[q]+'%':'sem película'));tela();return;}
  const q=C.serv,p=perto(x,y,aba==='ppf'?q.peq.concat(q.ppf):q[aba]);if(!p){aviso('Toque em uma peça do carro');return;}
- const v=!S[aba].p[p];liga(aba,p,v);if(!conta(aba))S[aba].on=false;aviso(nm(p)[0]+(v?'':': tirado'));tela();}
+ const v=!S[aba].p[p];liga(aba,p,v);if(!conta(aba))S[aba].on=false;aviso(nm(p,aba)[0]+(v?'':': tirado'));tela();}
 
 /* ---- pedido ---- */
-function resumo(){const R=[],s=S,lista=k=>{const ps=sel(k),t=todos(k),r=t?ps.filter(p=>!C.serv[k].includes(p)):ps;return (t?[k==='cd'?'todas as peças':'carro inteiro']:[]).concat(r.map(p=>nm(p)[0].replace(/^./,c=>c.toLowerCase()))).join(', ');};
+function resumo(){const R=[],s=S,lista=k=>{const ps=sel(k),t=todos(k),r=t?ps.filter(p=>!C.serv[k].includes(p)):ps;return (t?[k==='cd'?'todas as peças':'carro inteiro']:[]).concat(r.map(p=>nm(p,k)[0].replace(/^./,c=>c.toLowerCase()))).join(', ');};
  if(conta('pel')){const v=valor(),um=[v.dia,v.pb,v.teto].filter(Boolean).length<2,$v=x=>um?'':' ('+brl(x)+')';R.push(['Películas',LIN[s.pel.linha].t+': '+[s.pel.dia&&'laterais e traseiro '+s.pel.dia+'%'+$v(v.dia),s.pel.pb&&'para-brisa '+s.pel.pb+'%'+$v(v.pb),s.pel.teto&&'teto solar '+TETO[s.pel.teto].toLowerCase()+$v(v.teto)].filter(Boolean).join(', '),brl(v.total)]);}
  if(conta('ppf'))R.push(['PPF',[sel('ppf').length&&lista('ppf')+' ('+s.ppf.fin+')',s.ppf.ff&&'faróis fumê '+s.ppf.ff+'%',s.ppf.fl&&'lanternas fumê '+s.ppf.fl+'%'].filter(Boolean).join(', ')]);
  if(conta('cd'))R.push(['Chrome delete',lista('cd')+' ('+(s.cd.fin==='brilho'?'Black Piano':'preto fosco')+')']);
  if(conta('env'))R.push(['Envelopamento',lista('env')+' ('+s.env.cor.toLowerCase()+' '+s.env.fin+')']);return R;}
-$('vai').onclick=()=>{const R=resumo(),EM={'Películas':'🪟','PPF':'🛡️','Chrome delete':'⚫','Envelopamento':'🎨'},cap=x=>x.replace(/^./,c=>c.toUpperCase()),bloco=r=>{let c=r[1].replace(/ \(R\$[^)]*\)/g,''),h='';if(r[0]==='Películas'){const i=c.indexOf(': ');h=c.slice(0,i);c=c.slice(i+2);}return `${EM[r[0]]||'▪️'} *${r[0]}*\n`+(h?`_${h}_\n`:'')+c.split(', ').map(i=>`   ▫️ ${cap(i)}`).join('\n')+(r[2]?`\n   💰 *${r[2]}*`:'');},t=`*✨ MCar Detalhamento Automotivo ✨*\n_Simulação feita no nosso simulador_\n\n🚗 *Carro simulado:* ${C.marca} ${C.nome}\n\n`+R.map(bloco).join('\n\n')+'\n\n━━━━━━━━━━━━━━\n'+(R.some(r=>!r[2])?'Podem me passar o valor e a disponibilidade? 🙏':'Quando posso levar meu carro? 🙏')+'\n\n🚘 *Meu carro é:* ';
- $('fimc').textContent='Simulado no '+C.marca+' '+C.nome+'. No WhatsApp, diga qual é o seu carro.';$('resumo').innerHTML=R.map(r=>`<li><b>${r[0]}</b>${r[1]}<strong>${r[2]||'Sob avaliação'}</strong></li>`).join('');window.ULTIMO_LINK='https://wa.me/'+WA+'?text='+encodeURIComponent(t).replace(/%2C/g,',').replace(/%3A/g,':');$('zap').href=window.ULTIMO_LINK;QR.desenha($('qr'),window.ULTIMO_LINK,900);$('fim').hidden=false;};
+$('vai').onclick=()=>{const R=resumo(),EM={'Películas':'🪟','PPF':'🛡️','Chrome delete':'⚫','Envelopamento':'🎨'},cap=x=>x.replace(/^./,c=>c.toUpperCase()),bloco=r=>{let c=r[1].replace(/ \(R\$[^)]*\)/g,''),h='';if(r[0]==='Películas'){const i=c.indexOf(': ');h=c.slice(0,i);c=c.slice(i+2);}return `${EM[r[0]]||'▪️'} *${r[0]}*\n`+(h?`_${h}_\n`:'')+c.split(', ').map(i=>`   ▫️ ${cap(i)}`).join('\n')+(r[2]?`\n   💰 *${r[2]}*`:'');},t=`*✨ MCar Detalhamento Automotivo ✨*\n_Simulação feita no nosso simulador_\n\n🚗 *Carro simulado:* ${C.marca} ${C.nome}\n`+(S.car.cor?`🎨 *Cor atual do carro:* ${S.car.cor}\n`:'')+'\n'+R.map(bloco).join('\n\n')+'\n\n━━━━━━━━━━━━━━\n'+(R.some(r=>!r[2])?'Podem me passar o valor e a disponibilidade? 🙏':'Quando posso levar meu carro? 🙏')+'\n\n🚘 *Meu carro é:* ';
+ $('fimc').textContent='Simulado no '+C.marca+' '+C.nome+(S.car.cor?', cor '+S.car.cor.toLowerCase():'')+'. No WhatsApp, diga qual é o seu carro.';$('resumo').innerHTML=R.map(r=>`<li><b>${r[0]}</b>${r[1]}<strong>${r[2]||'Sob avaliação'}</strong></li>`).join('');window.ULTIMO_LINK='https://wa.me/'+WA+'?text='+encodeURIComponent(t).replace(/%2C/g,',').replace(/%3A/g,':');$('zap').href=window.ULTIMO_LINK;QR.desenha($('qr'),window.ULTIMO_LINK,900);$('fim').hidden=false;};
 $('continua').onclick=()=>$('fim').hidden=true;$('acaba').onclick=inicio;
 
 /* ---- parado: volta ao início e apaga as escolhas ---- */
