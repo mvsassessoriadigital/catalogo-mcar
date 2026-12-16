@@ -255,22 +255,22 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 .vaif{display:none}@media (orientation:portrait){.vaif{display:block;width:100%;margin-top:30px;min-height:68px}}
 
 /* ---- PPF interno ---- */
-.luxo{--t:#0d1a2b;--s:#5a6b80;--l:#d9e3ef;--a:#1668d6;background:linear-gradient(180deg,#f7fafd,#e9f0f8);color:var(--t);border-radius:18px;padding:16px 14px 18px;margin:0 0 14px}
+.luxo{--t:#f2f6fb;--s:#9aabc2;--l:#232d3d;--a:#3d9bff;--c:#121823;color:var(--t);margin:0 0 14px}
 .luxo .nota{color:var(--s);margin:0 0 12px}.luxo h3{color:var(--t);margin:20px 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
-.luxo figure{margin:0;border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(13,26,43,.18)}.luxo svg{display:block;width:100%;height:auto}
+.luxo figure{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--l)}.luxo svg{display:block;width:100%;height:auto}
 .interno{position:relative;background:#05070b}.interno figcaption{position:absolute;right:8px;bottom:5px;font-size:10px;color:#fff;text-shadow:0 0 4px #000}
 .interno .z{fill:transparent;stroke:#9fd4ff;stroke-width:1.6;stroke-dasharray:6 6;cursor:pointer}.interno .z.on{stroke:#e4f4ff;stroke-dasharray:none}
-.pecas{background:#fff;padding:10px 8px 8px;margin-bottom:10px!important}.pecas figcaption{font-size:12px;color:var(--s);padding:0 6px 6px}
-.pecas path{fill:#c3cfdd;stroke:#c3cfdd;stroke-width:1;cursor:pointer;transition:fill .15s}.pecas path.on{fill:#3d9bff;stroke:#1668d6}
+.pecas{background:var(--c);padding:10px 8px 8px;margin-bottom:10px!important}.pecas figcaption{font-size:12px;color:var(--s);padding:0 6px 6px}
+.pecas path{fill:#3a4759;stroke:#3a4759;stroke-width:1;cursor:pointer;transition:fill .15s}.pecas path.on{fill:#7cc4ff;stroke:#bfe2ff}
 .kits{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kits button:first-child{grid-column:1/-1}
-.kits button{min-height:58px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--l);background:#fff;color:var(--t)}
+.kits button{min-height:58px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--l);background:var(--c);color:var(--t)}
 .kits b,.kits small,.pc b,.pc small{display:block}.kits small,.pc small{color:var(--s);font-size:12px;margin-top:2px}
 .kits button[aria-pressed=true]{background:linear-gradient(135deg,#1668d6,#3d9bff);border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(22,104,214,.32)}.kits button[aria-pressed=true] small{color:#e3f1ff}
-.pcs{background:#fff;border:1px solid var(--l);border-radius:14px;overflow:hidden}.pc+.pc{border-top:1px solid var(--l)}.pc.on{background:#eef6ff}
+.pcs{background:var(--c);border:1px solid var(--l);border-radius:14px;overflow:hidden}.pc+.pc{border-top:1px solid var(--l)}.pc.on{background:#14263f}
 .pc>button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;background:none;border:0;color:var(--t);text-align:left}
-.pc i{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #b7c6d8}.pc.on i{border-color:var(--a);background:var(--a) radial-gradient(#fff 0 3.5px,transparent 4.5px)}
+.pc i{flex:0 0 24px;height:24px;border-radius:50%;border:2px solid #56657a}.pc.on i{border-color:var(--a);background:var(--a) radial-gradient(#fff 0 3.5px,transparent 4.5px)}
 .pc span{flex:1}.pc em{font-style:normal;font-weight:700}
-.acab{display:flex;gap:6px;padding:0 14px 12px 50px}.acab button{flex:1;min-height:44px;border-radius:22px;border:1px solid var(--l);background:#fff;color:var(--t);font-weight:600}
-.acab button[aria-pressed=true]{background:var(--t);border-color:var(--t);color:#fff}
-.luxo .total{display:flex;justify-content:space-between;margin-top:14px;padding:14px;border-radius:14px;background:var(--t);color:#fff}
+.acab{display:flex;gap:6px;padding:0 14px 12px 50px}.acab button{flex:1;min-height:44px;border-radius:22px;border:1px solid var(--l);background:transparent;color:var(--t);font-weight:600}
+.acab button[aria-pressed=true]{background:#1668d6;border-color:#1668d6;color:#fff}
+.luxo .total{display:flex;justify-content:space-between;margin-top:14px;padding:14px;border-radius:14px;background:#14263f;color:#fff}
 @media (orientation:portrait) and (max-width:700px){.aviso{bottom:auto;top:calc(12% + 8px)}}
