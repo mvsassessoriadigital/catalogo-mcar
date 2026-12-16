@@ -22,23 +22,23 @@ const FATOS={pel:[['99%','bloqueio UV'],['Até 70%','menos calor'],['Até 10 ano
 const brl=n=>'R$ '+n.toLocaleString('pt-BR'),CEL=()=>innerWidth<=700&&innerHeight>innerWidth;
 function valor(){const s=S.pel,q=LIN[s.linha],p=C.porte;if(!s.on)return {dia:0,pb:0,teto:0,total:0};const v={dia:s.dia?q.l[p]:0,pb:s.pb?q.f[p]:0,teto:s.teto?Math.round(q.f[p]*(s.teto===1?.5:1)):0};v.total=v.dia+v.pb+v.teto;return v;}
 const $=i=>document.getElementById(i),novo=()=>({pel:{on:false,dia:0,pb:0,teto:0,linha:'ceramica'},ppf:{on:false,p:{},fin:'brilho',ff:0,fl:0},cd:{on:false,p:{},fin:'brilho'},env:{on:false,p:{},fin:'brilho',hex:'',cor:''},car:{hex:'',cor:''}});
-let C=null,V='',D=null,S=novo(),aba='pel',azul=true,cmp=false,pos=50,fila=0,pedido=0;
+let corAberta=false,C=null,V='',D=null,S=novo(),aba='pel',azul=true,cmp=false,pos=50,fila=0,pedido=0;
 const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DADOS[o.id]=o;
 
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
 let tipo=-1;
-function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=15121330" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=15121330" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
+function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=Object.keys(SERV).map(k=>`<button type="button" class="srv" data-s="${k}"><i class="foto"><img src="img/s-${k}.jpg?v=16120834" alt=""><img class="antes" src="img/s-${k}-antes.jpg?v=16120834" alt=""><u class="corte"></u><em class="ea">Antes</em><em class="ed">${k==='ppf'?'Protegido':'Depois'}</em></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden||!L.length)return;const c=L[hi%L.length],p=$('palco');
  $('hA').src=c.capa;$('hD').src=c.demo||c.capa;p.style.setProperty('--c','100%');p.style.setProperty('--fo',0);
  const t0=performance.now()+1400,q=t=>{const k=Math.min(1,Math.max(0,(t-t0)/2200)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;p.style.setProperty('--c',(100-e*100)+'%');p.style.setProperty('--fo',k>0&&k<1?1:0);if(k<1)hr=requestAnimationFrame(q);else ht=setTimeout(()=>{hi++;heroi();},3200);};hr=requestAnimationFrame(q);}
-function inicio(){S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
+function inicio(){corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=15121330';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=16120834';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
@@ -75,7 +75,7 @@ const fatos=k=>`<div class="fatos">${FATOS[k].map(f=>`<div><b>${f[0]}</b>${f[1]}
 const saiba=k=>`<h3>Bom saber</h3><dl class="saiba">${SAIBA[k].map(f=>`<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>`;
 const todos=(k,l=C.serv[k])=>l.every(p=>S[k].p[p]);
 function painel(topo){const k=aba,s=S[k],q=C.serv,P=$('painel'),y=P.scrollTop,yc=$('sim').scrollTop,cheio=k==='pel'?s.dia||s.pb||s.teto:sel(k).length||s.ff||s.fl;
- const corcar=`<div class="corcar"><h4 class="zona">Cor do seu carro<b>${S.car.cor||'Da foto'}</b></h4><div class="rol" role="group" aria-label="Cor do seu carro"><button type="button" data-car="" aria-pressed="${!S.car.cor}"><i style="--k:conic-gradient(#e6e9ec,#b4b9bf,#3f444b,#e6e9ec)"></i>Da foto</button>${CORES.map(c=>`<button type="button" data-car="${c[0]}" aria-pressed="${S.car.cor===c[0]}"><i style="--k:${c[1]}"></i>${c[0]}</button>`).join('')}</div></div>`;
+ const corcar=`<div class="corcar${corAberta?' ab':''}"><button type="button" class="corbt" data-abrecor="1" aria-expanded="${corAberta}"><i style="--k:${S.car.hex||'conic-gradient(#e6e9ec,#b4b9bf,#3f444b,#e6e9ec)'}"></i><span>Cor do seu carro<b>${S.car.cor||'Da foto'}</b></span><em>${corAberta?'Fechar':'Trocar'}</em></button><div class="rol" role="group" aria-label="Cor do seu carro"><button type="button" data-car="" aria-pressed="${!S.car.cor}"><i style="--k:conic-gradient(#e6e9ec,#b4b9bf,#3f444b,#e6e9ec)"></i>Da foto</button>${CORES.map(c=>`<button type="button" data-car="${c[0]}" aria-pressed="${S.car.cor===c[0]}"><i style="--k:${c[1]}"></i>${c[0]}</button>`).join('')}</div></div>`;
  let h=corcar+`<div class="linha"><p class="oque">${SERV[k][1]}</p>${cheio?`<button type="button" class="chave" role="switch" aria-checked="${s.on}" aria-label="${SERV[k][0]} no projeto" data-chave="1"></button>`:''}</div>${fatos(k)}<div class="${cheio&&!s.on?'fora':''}">`;
  if(k==='pel'){const vd=new Set(Object.values(C.vistas).flatMap(v=>Object.keys(v.vidros)));h+=passo(1,'Escolha o tom','O número é a luz que passa pelo vidro. Menor é mais escuro e dá mais privacidade.')+(vd.has('pb')?tons('pb','Para-brisa'):'')+(vd.has('dia')?tons('dia','Laterais e traseiro'):'')+(vd.has('dia')?dentro():'')+passo(2,'Escolha a linha','Muda quanto calor a película barra e quanto tempo ela dura.')+linhas()+detalhe()+passo(3,'Seu carro tem teto solar?','Ele é cobrado à parte, com base no para-brisa.')+tetos()+passo(4,'Seu orçamento','Calculado com o que você escolheu acima.')+orca()+saiba(k);}
  if(k==='ppf'){const E=['pc','farol','espelho'].filter(p=>q.ppf.includes(p)),ess=E.every(p=>s.p[p])&&q.ppf.filter(p=>s.p[p]).length===E.length,kit=todos(k,q.kit)&&q.ppf.filter(p=>s.p[p]).length===q.kit.length;
@@ -94,7 +94,8 @@ function tela(topo){if(!C)return;
  $('azul').hidden=!(aba==='ppf'&&S.ppf.on&&sel('ppf').length);$('azul').setAttribute('aria-pressed',azul);painel(topo);pinta();}
 function liga(k,p,v){const s=S[k];s.p[p]=v;s.on=true;if(k==='env'&&!s.hex){s.cor=CORES[0][0];s.hex=CORES[0][1];}}
 $('painel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=S[aba],d=b.dataset,q=C.serv[aba]||[];
- if('car' in d){const c=CORES.find(c=>c[0]===d.car);S.car=c?{cor:c[0],hex:c[1]}:{hex:'',cor:''};aviso(c?'Cor do seu carro: '+c[0]:'Cor da foto');}
+ if(d.abrecor)corAberta=!corAberta;
+ else if('car' in d){corAberta=false;const c=CORES.find(c=>c[0]===d.car);S.car=c?{cor:c[0],hex:c[1]}:{hex:'',cor:''};aviso(c?'Cor do seu carro: '+c[0]:'Cor da foto');}
  else if(d.chave)s.on=!s.on;
  else if(d.z){s[d.z]=+d.g;s.on=!!(s.dia||s.pb||s.teto);}
  else if(d.linha){s.linha=d.linha;if(!s.dia&&!s.pb&&!s.teto)aviso(LIN[d.linha].n+': agora escolha o tom');}
