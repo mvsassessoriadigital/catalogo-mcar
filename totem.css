@@ -217,16 +217,16 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 @keyframes vez{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (orientation:landscape){
  #inicio{display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr) auto;grid-template-areas:"h h" "f l" "s s" "d d";padding:26px 0 0}
- .palco{top:0;right:0;bottom:96px;width:min(74vw,calc((100vh - 96px)*1.5))}
- .palco::after{background:linear-gradient(90deg,var(--fd) 0,rgba(5,7,11,.72) 16%,rgba(5,7,11,0) 38%),linear-gradient(0deg,var(--fd) 0,rgba(5,7,11,.55) 12%,rgba(5,7,11,0) 26%)}
- #inicio>header{grid-area:h;padding-left:40px}.fala{grid-area:f;align-self:center;padding-left:40px;max-width:min(46vw,760px)}.leg{grid-area:l;align-self:end;padding:0 40px 18px 0}
+ .palco{position:relative;grid-row:1/3;grid-column:1/3;justify-self:end;align-self:stretch;margin-top:-26px;height:calc(100% + 26px);min-height:0;aspect-ratio:1.5;max-width:76vw}.palco img{object-position:50% 75%}
+ .palco::after{background:linear-gradient(90deg,var(--fd) 0,rgba(5,7,11,.6) 9%,rgba(5,7,11,0) 24%),linear-gradient(0deg,rgba(5,7,11,.7) 0,rgba(5,7,11,0) 9%)}
+ #inicio>header{grid-area:h;padding-left:40px}.fala{grid-area:f;align-self:center;padding-left:40px;max-width:min(46vw,760px)}.leg{grid-area:h;justify-self:end;align-self:start;margin-top:-12px;padding:0 24px 0 0}
  .fala h1{font-size:clamp(54px,min(5.9vw,14.5vh),124px);white-space:nowrap}.fala p{font-size:clamp(17px,1.5vw,25px);line-height:1.4;margin-top:20px;max-width:21em}
  .servs{grid-area:s;grid-template-columns:repeat(4,1fr);background:rgba(13,18,26,.9);border-top:1px solid rgba(255,255,255,.18)}
  .srv{padding:22px 20px 22px 40px;border-left:1px solid rgba(255,255,255,.1)}.srv:first-child{border-left:0}
  #inicio>.dono{grid-area:d;padding:8px;background:rgba(13,18,26,.9);font-size:12px}
 }
 @media (orientation:landscape) and (max-width:1100px){.srv{padding:18px 12px 18px 20px;gap:6px}.srv b{font-size:27px}.srv small{font-size:13px}#inicio>header,.fala{padding-left:20px}.leg{padding-right:20px}}
-@media (orientation:landscape) and (min-width:1600px){#inicio>header,.fala{padding-left:64px}.srv{padding:34px 28px 34px 64px}.srv:not(:first-child){padding-left:36px}.srv b{font-size:46px}.srv small{font-size:19px}.palco{bottom:130px;width:min(74vw,calc((100vh - 130px)*1.5))}#inicio .logo{height:74px}.comeca{height:78px;font-size:23px;padding:0 44px}.leg{font-size:19px;padding-right:64px}}
+@media (orientation:landscape) and (min-width:1600px){#inicio>header,.fala{padding-left:64px}.srv{padding:34px 28px 34px 64px}.srv:not(:first-child){padding-left:36px}.srv b{font-size:46px}.srv small{font-size:19px}#inicio .logo{height:74px}.comeca{height:78px;font-size:23px;padding:0 44px}.leg{font-size:19px;padding-right:64px}}
 @media (orientation:landscape) and (max-height:640px){.fala p{display:none}.comeca{margin-top:16px;height:52px}.srv{padding-top:12px;padding-bottom:12px}}
 @media (orientation:portrait){
  #inicio{display:flex;flex-direction:column}#inicio>*{flex:none}
@@ -253,3 +253,10 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 @media (orientation:portrait) and (max-width:389px){.mix button{font-size:15px}}
 /* no celular e no totem em pé, pedir orçamento também no fim da página */
 .vaif{display:none}@media (orientation:portrait){.vaif{display:block;width:100%;margin-top:30px;min-height:68px}}
+
+/* ---- PPF interno ---- */
+.interno{position:relative;margin:0 0 12px;border-radius:8px;overflow:hidden}.interno img{display:block;width:100%;height:auto}
+.interno svg{position:absolute;inset:0;width:100%;height:100%}.interno polygon{fill:rgba(108,192,255,.01);stroke:rgba(108,192,255,.75);stroke-width:2;stroke-dasharray:7 6;cursor:pointer}
+.interno polygon.on{fill:rgba(46,140,255,.55);stroke:#bfe2ff;stroke-dasharray:none}
+.interno figcaption{position:absolute;right:8px;bottom:6px;font-size:11px;color:#fff;text-shadow:0 0 4px #000,0 1px 2px #000}
+@media (orientation:portrait) and (max-width:700px){.aviso{bottom:auto;top:calc(12% + 8px)}}
