@@ -34,21 +34,21 @@ function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').in
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 // um carro por serviço: aparece original, a luz passa e fica pronto. Fotos feitas por ferramentas/fotos-capa.mjs. Dá para arrastar a luz com o dedo
-const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Ford Ranger','pintura exposta','PPF total, azul ilustrativo'],['cd','Toyota Hilux','cromado de fábrica','cromados em Black Piano'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']],VC='16121004',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Volkswagen Jetta','pintura exposta','PPF frontal, azul ilustrativo'],['cd','Ford Ranger','cromado de fábrica','cromados em Black Piano'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']],VC='16121044',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cena=(k,f)=>`img/c-${k}-${f}.webp?${VC}`;
 let hm=false,hx=0;
 function luz(e){const p=$('palco');p.style.setProperty('--c',(112-e*124)+'%');$('fio').style.opacity=e>0&&e<1?1:0;const c=CENA[hi%CENA.length],d=e>.5;$('leg').firstChild.textContent=d?'Depois':'Antes';$('leg').lastChild.textContent=c[1]+', '+c[d?3:2];}
 async function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').hidden)return;const eu=++hx,c=CENA[hi%CENA.length],n=CENA[(hi+1)%CENA.length],p=$('palco'),A=$('hA'),B=$('hD');p.classList.add('troca');
- await new Promise(r=>setTimeout(r,A.src?320:0));if(eu!==hx)return;A.src=cena(c[0],'a');B.src=cena(c[0],'d');await Promise.all([A,B].map(i=>i.decode().catch(()=>{})));if(eu!==hx)return;
+ await new Promise(r=>setTimeout(r,A.src?150:0));if(eu!==hx)return;A.src=cena(c[0],'a');B.src=cena(c[0],'d');await Promise.all([A,B].map(i=>i.decode().catch(()=>{})));if(eu!==hx)return;
  hm=false;p.style.setProperty('--t',p.clientHeight*.125+'px');luz(CALMO?1:0);p.classList.remove('troca');['a','d'].forEach(f=>{new Image().src=cena(n[0],f);});
  document.querySelectorAll('.srv').forEach(b=>{b.classList.remove('vez');if(b.dataset.s===c[0]){void b.offsetWidth;b.classList.add('vez');}});
- if(!CALMO){const t0=performance.now()+1300,q=t=>{if(hm)return;const k=Math.min(1,Math.max(0,(t-t0)/1900));luz(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);if(k<1)hr=requestAnimationFrame(q);};hr=requestAnimationFrame(q);}
- ht=setTimeout(proxima,7200);}
+ if(!CALMO){const t0=performance.now()+500,q=t=>{if(hm)return;const k=Math.min(1,Math.max(0,(t-t0)/1000));luz(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);if(k<1)hr=requestAnimationFrame(q);};hr=requestAnimationFrame(q);}
+ ht=setTimeout(proxima,3000);}
 function proxima(){hi++;heroi();}
 function inicio(){corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=16121004';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=16121044';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
