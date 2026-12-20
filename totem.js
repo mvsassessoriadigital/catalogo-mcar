@@ -56,7 +56,7 @@ function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').in
  $('garagem').innerHTML=L.filter(c=>tipo<0||c.porte===tipo).map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 function escolhe(){pedido++;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 // um carro por serviço: aparece original, a luz passa e fica pronto. Fotos feitas por ferramentas/fotos-capa.mjs. Dá para arrastar a luz com o dedo
-const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Volkswagen Jetta','pintura exposta','áreas do PPF frontal'],['cd','Ford Ranger','cromado de fábrica','cromados em Black Piano'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']],VC='20121741',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Volkswagen Jetta','pintura exposta','áreas do PPF frontal'],['cd','Ford Ranger','cromado de fábrica','cromados em Black Piano'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']],VC='20122025',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cena=(k,f)=>`img/c-${k}-${f}.webp?${VC}`;
 let hm=false,hx=0;
 function luz(e){const p=$('palco');p.style.setProperty('--c',(112-e*124)+'%');$('fio').style.opacity=e>0&&e<1?1:0;const c=CENA[hi%CENA.length],d=e>.5;$('leg').firstChild.textContent=d?'Depois':'Antes';$('leg').lastChild.textContent=c[1]+', '+c[d?3:2];}
@@ -70,7 +70,7 @@ function proxima(){hi++;heroi();}
 function inicio(){corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=20121741';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=20122025';s.onload=ok;s.onerror=no;document.head.append(s);});}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
