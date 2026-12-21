@@ -274,3 +274,10 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 .acab button[aria-pressed=true]{background:#1668d6;border-color:#1668d6;color:#fff}
 .luxo .total{display:flex;justify-content:space-between;margin-top:14px;padding:14px;border-radius:14px;background:#14263f;color:#fff}
 @media (orientation:portrait) and (max-width:700px){.aviso{bottom:auto;top:calc(12% + 8px)}}
+
+/* busca de carro + antes/depois com a cor do carro */
+.busca{position:relative;display:flex;align-items:center;margin:0 0 12px;max-width:560px}.busca svg{position:absolute;left:14px;width:20px;height:20px;fill:none;stroke:#9fb0c3;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.busca input{width:100%;height:52px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:18px;padding:0 44px 0 44px;outline:0}.busca input:focus{border-color:var(--az2,#4aa3ff)}.busca input::placeholder{color:#8fa0b4}
+.busca input::-webkit-search-cancel-button{display:none}.busca button{position:absolute;right:6px;width:40px;height:40px;font-size:26px;line-height:1;color:#9fb0c3;background:none;border:0}.busca input:placeholder-shown~button{display:none}
+.achou{margin:0 0 12px;font-size:16px;color:#dbe4ee}
+.lente #cv0{display:none}.car0 .lente #cv0{display:block}
