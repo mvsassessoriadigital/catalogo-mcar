@@ -317,3 +317,26 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
  .quadro>.barra .bt i{width:12px;height:12px}
  .quadro .et{top:auto;bottom:8px}
 }
+
+/* celular em pé: vistas e antes/depois na faixa logo abaixo da foto (pedido do Marcos, 25/12) */
+@media (orientation:portrait) and (max-width:700px){
+ .acoes{flex-wrap:wrap;height:auto;min-height:56px;row-gap:4px;padding:6px 10px}
+ .acoes>.barra{position:static;display:flex;flex:1 1 auto;min-width:0;gap:6px;padding:0;min-height:0;flex-wrap:nowrap;align-items:center;justify-content:flex-start;pointer-events:auto}
+ .acoes>.barra .seg{border:0;border-radius:22px;background:#1b2330;padding:0;flex:none;display:flex}
+ .acoes>.barra .seg button{height:44px;padding:0 11px;font-size:13px;border-radius:22px;flex:none;color:#cfd8e3;border:0;min-width:44px;background:transparent}
+ .acoes>.barra .seg button[aria-pressed=true]{background:var(--az);color:#fff}
+ .acoes>.barra .bt{height:44px;padding:0 12px;font-size:13px;border-radius:22px;border:0;background:#1b2330;color:#fff;flex:none;white-space:nowrap}
+ .acoes>.barra .bt[aria-pressed=true]{background:var(--az)}
+ .acoes>.barra #azul{order:2;margin:0}
+ #sim:not(.vazio) .acoes>footer{flex:1 0 100%;order:3}
+ #sim:not(.vazio) .acoes{height:auto}
+ .abas{top:calc(88vw/var(--arn,1.333) + 63px)!important}
+ #sim:not(.vazio) .abas{top:calc(88vw/var(--arn,1.333) + 115px)!important}
+}
+
+/* celular em pé: o botão PPF em azul fica sobre a foto (não cabe na faixa de ações) */
+@media (orientation:portrait) and (max-width:700px){.quadro>#azul{position:absolute;right:8px;top:8px;z-index:6;height:44px;min-width:44px;padding:0 12px;font-size:13px;border-radius:18px;border:0;background:rgba(5,7,11,.8);color:#fff;backdrop-filter:blur(6px)}.quadro>#azul[aria-pressed=true]{background:var(--az)}.quadro>#azul i{width:12px;height:12px}.quadro>#azul[hidden]{display:none!important}}
+
+/* nomes compridos (ex.: Volkswagen Amarok V6 Extreme): quebram em 2 linhas em vez de cortar */
+.topo h2{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.02;overflow-wrap:anywhere}
+@media (orientation:portrait) and (max-width:700px){.topo h2{font-size:clamp(15px,4.3vw,22px)}}
