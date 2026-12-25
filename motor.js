@@ -104,7 +104,7 @@ async function abre(V,passo){ // V: {w,h,base,pecas:{id:uri},vidros:{id:uri}}
  const D={w:V.w,h:V.h,p:{},v:{}};D.B=new Uint8ClampedArray(pix(await img(V.base),V.w,V.h));
  const l=[...Object.entries(V.pecas).map(e=>['p',...e]),...Object.entries(V.vidros).map(e=>['v',...e])];let f=0;
  /* soma das peças: no encontro de duas a cor de fundo é a da própria foto, e a emenda não aparece */
- const tot=new Uint16Array(V.w*V.h),im={};for(const [t,id,u] of l){im[t+id]=await img(u);if(t==='p'&&id!=='quinas'&&id!=='conchas'&&id!=='farol'&&id!=='lanterna'){const d=pix(im[t+id],V.w,V.h);for(let i=0;i<tot.length;i++)tot[i]+=d[i*4+3];}}
+ const tot=new Uint16Array(V.w*V.h),im={};for(const [t,id,u] of l){im[t+id]=await img(u);if(t==='p'&&id!=='quinas'&&id!=='conchas'&&id!=='farol'&&id!=='lanterna'&&id!=='lmilha'){const d=pix(im[t+id],V.w,V.h);for(let i=0;i<tot.length;i++)tot[i]+=d[i*4+3];}}
  for(const [t,id] of l){const x=peca(pix(im[t+id],V.w,V.h),D.B,V.w,V.h,t==='p'?tot:null);if(x){x.id=id;D[t][id]=x;}passo&&passo(++f/l.length);await new Promise(r=>setTimeout(r));}
  /* carro escuro: peça estreita só com reflexo (capô visto de lado) não pode ser tratada como pintura clara */
  const LAT=['capo','paralama','portas','lattras','pc','teto','colunas'].map(k=>D.p[k]).filter(Boolean);let sn=0,sm=0;LAT.forEach(p=>{sn+=p.idx.length;sm+=p.med*p.idx.length;});if(sn&&sm/sn<30)LAT.forEach(p=>{p.med0=p.med;p.med=Math.min(p.med,22);});
@@ -127,7 +127,7 @@ function render(D,S,cv,opt={}){
  Object.keys(cor).sort((a,b)=>(cor[a][2]==='letra')-(cor[b][2]==='letra')).forEach(p=>pinta(D,D.p[p],...cor[p]));
  if(S.pel.on){const pb=S.pel.pb,ex=pb?1-.22*(1-TOM[pb]):1;for(const z in D.v){const frente=z==='pb',g=frente?pb:S.pel.dia;if(!g&&(frente||ex===1))continue;
   const t=(g?TOM[g]*(!frente&&g<=35?.78:1):1)*(frente?1:ex);vidro(D,D.v[z],t,g===70?[t*.86,t*.95,Math.min(1,t*1.1)]:[t,t+1/255,Math.min(1,t+3/255)]);}}
- if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
+ if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);if(S.ppf.fm&&D.p.lmilha)fume(D,D.p.lmilha,S.ppf.fm);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
  if(cv.width!==D.w||cv.height!==D.h){cv.width=D.w;cv.height=D.h;}cv.getContext('2d').putImageData(D.img,0,0);}
 function acha(D,x,y,lista,vidros){const i=y*D.w+x;let m='',ms=1e18;const T=vidros?D.v:D.p;
  for(const p of lista){const q=T[p];if(!q||x<q.x0||x>q.x1||y<q.y0||y>q.y1)continue;let a=0,b=q.idx.length-1;while(a<=b){const c=(a+b)>>1;if(q.idx[c]===i){if(q.al[c]>.4&&q.idx.length<ms){m=p;ms=q.idx.length;}break;}if(q.idx[c]<i)a=c+1;else b=c-1;}}return m;}  // peça sobreposta: vale a menor (a lente da milha dentro do farol)
