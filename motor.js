@@ -84,7 +84,7 @@ function pinta(D,p,hex,fin,modo,ref){
   if(prata&&!R&&!letra&&!fosco){ // prata/cinza claro metálico: volume com mais contraste, grão fino fixo e leve perolado frio/quente
    const d=Ln-Lt,u=d/14,h=idx[k]*2654435761>>>0,g=((h^h>>>15)*2246822519>>>0)/4294967296-.5,sp=(((h>>>7)*374761393>>>0)%1000)>985?1:0;
    Ln=Lt+wp*2.2+(d>0?d*1.3+wp*1.2*Math.min(1,d/6):d*1.22)+wp*(g*3+sp*2.6);
-   const tq=u>1?1:u<-1?-1:u;if(tq>0){tr=wp*3.2*tq;tg=wp*1.4*tq;tb=-wp*2.4*tq;}else{tr=wp*2.2*tq;tg=wp*.6*tq;tb=-wp*4.2*tq;}}
+   const tq=u>1?1:u<-1?-1:u;if(tq>0){tr=wp*1.2*tq;tg=wp*.5*tq;tb=-wp*1.2*tq;}else{tr=wp*1.5*tq;tg=wp*.3*tq;tb=wp*.2*tq;}}
   let q=Ln*10|0;q=(q<0?0:q>1000?1000:q)*3;const j=idx[k]*4,a=al[k],f=k*3,cr=T[q]+tr,cg=T[q+1]+tg,cb=T[q+2]+tb;
   if(a===1){o[j]=cr;o[j+1]=cg;o[j+2]=cb;}
   else{o[j]+=a*(cr-F[f]);o[j+1]+=a*(cg-F[f+1]);o[j+2]+=a*(cb-F[f+2]);}}}
