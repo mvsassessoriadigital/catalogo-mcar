@@ -120,7 +120,7 @@ function render(D,S,cv,opt={}){
  if(opt.car){let sm=0,sp=0,sn=0;for(const p of opt.car.l){const q=D.p[p];if(!q||!q.idx)continue;const n=q.idx.length;sm+=q.med*n;sp+=q.p98*n;sn+=n;}const REF=sn?{m:sm/sn,p98:sp/sn}:null;for(const p of opt.car.l)if(D.p[p])cor[p]=[opt.car.hex,'brilho','',REF];} // referência de luz comum a todas as peças: sem degrau de tom entre para-lama e porta
  //// cor do carro do cliente: a pintura toda, e o envelopamento e o chrome delete vêm por cima
  if(S.env.on)for(const p in S.env.p)if(S.env.p[p]&&D.p[p])cor[p]=[S.env.hex,S.env.fin,''];
- if(S.cd.on)for(const p in S.cd.p)if(S.cd.p[p]&&D.p[p])cor[p]=['#08090b',S.cd.fin,/^(emb|letra|simb)/.test(p)?'letra':p==='espelho'?'espelho':'piano'];
+ if(S.cd.on)for(const p in S.cd.p)if(S.cd.p[p]&&D.p[p])cor[p]=S.cd.roda&&/^(simb)?rodas/.test(p)?[S.cd.roda,S.cd.fin,'']:['#08090b',S.cd.fin,/^(emb|letra|simb)/.test(p)?'letra':p==='espelho'?'espelho':'piano'];
  for(const p in cor)if(/^rodas/.test(p)&&D.p[p])D.p[p].cap=1;  // rodas em preto: raios polidos não sobem para grafite
  for(const p in cor)if(D.p[p+'2'])cor[p+'2']=cor[p];  // parte clara da mesma peça (ripas da grade): acompanha, com o próprio ponto de preto
  // peças grandes primeiro, emblemas por cima
