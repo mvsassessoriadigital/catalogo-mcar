@@ -340,3 +340,5 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 /* nomes compridos (ex.: Volkswagen Amarok V6 Extreme): quebram em 2 linhas em vez de cortar */
 .topo h2{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.02;overflow-wrap:anywhere}
 @media (orientation:portrait) and (max-width:700px){.topo h2{font-size:clamp(15px,4.3vw,22px)}}
+
+.cli #volta{display:none!important}

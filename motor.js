@@ -121,7 +121,7 @@ function render(D,S,cv,opt={}){
  //// cor do carro do cliente: a pintura toda, e o envelopamento e o chrome delete vêm por cima
  if(S.env.on)for(const p in S.env.p)if(S.env.p[p]&&D.p[p])cor[p]=[S.env.hex,S.env.fin,''];
  if(S.cd.on)for(const p in S.cd.p)if(S.cd.p[p]&&D.p[p])cor[p]=S.cd.roda&&/^(simb)?rodas/.test(p)?[S.cd.roda,S.cd.fin,'']:['#08090b',S.cd.fin,/^(emb|letra|simb)/.test(p)?'letra':p==='espelho'?'espelho':'piano'];
- for(const p in cor)if(/^rodas/.test(p)&&D.p[p])D.p[p].cap=1;  // rodas em preto: raios polidos não sobem para grafite
+ for(const p in cor)if(/^rodas/.test(p)&&D.p[p])D.p[p].cap=(S.cd&&S.cd.roda)?0:1;  // rodas em preto: raios polidos não sobem para grafite
  for(const p in cor)if(D.p[p+'2'])cor[p+'2']=cor[p];  // parte clara da mesma peça (ripas da grade): acompanha, com o próprio ponto de preto
  // peças grandes primeiro, emblemas por cima
  Object.keys(cor).sort((a,b)=>(cor[a][2]==='letra')-(cor[b][2]==='letra')).forEach(p=>pinta(D,D.p[p],...cor[p]));
