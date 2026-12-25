@@ -1,0 +1,23 @@
+{
+ "name": "Simulador MCar",
+ "short_name": "Simulador MCar",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#05070b",
+ "theme_color": "#05070b",
+ "icons": [
+  {
+   "src": "img/icone-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "img/icone-1024.png",
+   "sizes": "1024x1024",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

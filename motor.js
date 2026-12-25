@@ -61,12 +61,12 @@ function preta(p,w,fosco){
   if(fosco){const d=(b-m)/faixa,u=a-b;R[k]=13.5+(d>0?4.5:5)*Math.tanh(d)+(u<0?Math.max(-6,u*.28):Math.min(.6,u*.04));continue;}
   // o volume do fosco com mais contraste: fundo quase zero, a parte virada para a luz sobe lisa; por cima, o brilho das bordas e o reflexo real da foto
   const d=(b-m)/faixa,t=Math.tanh(d),v=4+(d>0?15*t*t+3*t:2.6*t),hi=Math.max(0,luz(L6[k])-luz(b))*D1[k],f=Math.min(1,Math.max(0,(hi-.015)/.08));
-  R[k]=116*fL(luz(v)+(p.rf?luz(Math.min(99,p.rf[k])):0)+Math.min(.14,hi*.55)*f+rim[k]*rim[k]*.05)-16;}
+  R[k]=116*fL(luz(v)+(p.rf?luz(Math.min(99,p.rf[k])):0)+Math.min(.14,hi*.55)*f+rim[k]*rim[k]*.05)-16;if(p.cap)R[k]=Math.min(R[k],13);}
  return R;}
 function pinta(D,p,hex,fin,modo,ref){
  if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<8){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
   for(let k=0,n=idx.length;k<n;k++){const j=idx[k]*4,a=al[k],f=k*3;for(let c=0;c<3;c++)o[j+c]=a===1?q[j+c]:o[j+c]+a*(q[j+c]-F[f+c]);}return;}
- const o=D.out,[Lt,at,bt]=lab(hex),ru=ref&&Lt>=25&&modo===''&&Math.abs(p.med-ref.m)<.35*ref.m,m=ru?Math.max(1,ref.m):Math.max(1,Lt<25&&p.med0||p.med),fosco=fin==='fosco',preto=Lt<25,letra=modo==='letra',{idx,al,F}=p,{L1,L6,L12,rim,D1}=mapas(p,D.w,letra);
+ const o=D.out,[Lt,at,bt]=lab(hex),ru=ref&&(Lt>=25||Math.hypot(at,bt)>=8)&&modo===''&&Math.abs(p.med-ref.m)<.35*ref.m,m=ru?Math.max(1,ref.m):Math.max(1,Lt<25&&Math.hypot(at,bt)<8&&p.med0||p.med),fosco=fin==='fosco',preto=Lt<25&&Math.hypot(at,bt)<8,letra=modo==='letra',{idx,al,F}=p,{L1,L6,L12,rim,D1}=mapas(p,D.w,letra);
  const T=new Float32Array(1001*3);for(let i=0;i<=1000;i++){const Ln=i/10;let f=1-(Ln-Lt-8)/45;f=f<.25?.25:f>1?1:f;if(Ln<Lt&&Lt>1)f*=Math.min(1,.35+.65*Ln/Lt);const c=rgb(Ln,at*f,bt*f);T[i*3]=c[0];T[i*3+1]=c[1];T[i*3+2]=c[2];}
  const claro=m>55,sobe=Math.max(5,(ru?ref.p98:p.p98)-m),peça=modo!=='';  // claro: carro branco ou prata, reflexo fraco na foto
  const gs=Math.min(peça?3:2.4,Math.max(.6,(peça?30:32)/sobe)),gd=claro?4.5:m>30?2:1.1,ga=letra?34:peça?38:claro?12:0,K=letra?46:modo==='espelho'?55:85,s=100-Lt;
@@ -78,7 +78,8 @@ function pinta(D,p,hex,fin,modo,ref){
   else if(letra)Ln=fosco?8+15*Math.pow(L1[k]/100,1.2):4+27*Math.pow(L1[k]/100,1.6)+rim[k]*6;  // emblema: a própria foto escurecida, então continua legível
   else if(fosco){const d=l6-m;Ln=Lt+(preto?(d>0?d*.2:d*.12)+dt*.12+(letra?9+rim[k]*16:peça?rim[k]*5:0):(claro?Lt*(Math.pow(L6[k]/m,1.7)-1):d*(d>0?.35:.5))+dt*.45);}
   else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*.035);if(letra)Ln+=6;}
-  else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?1:1.7)-1)+dt*(dt>0?2.4:.9):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55+dt*.9;Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
+  else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?1:1.7)-1)+dt*(dt>0?2.4:.9):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55*(self.KC||1)+dt*.9*(self.KD||1);Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
+  if(p.cap&&Ln>13)Ln=13;  // rodas em preto: raios polidos não sobem para grafite
   let tr=0,tg=0,tb=0;
   if(prata&&!R&&!letra&&!fosco){ // prata/cinza claro metálico: volume com mais contraste, grão fino fixo e leve perolado frio/quente
    const d=Ln-Lt,u=d/14,h=idx[k]*2654435761>>>0,g=((h^h>>>15)*2246822519>>>0)/4294967296-.5,sp=(((h>>>7)*374761393>>>0)%1000)>985?1:0;
@@ -120,6 +121,7 @@ function render(D,S,cv,opt={}){
  //// cor do carro do cliente: a pintura toda, e o envelopamento e o chrome delete vêm por cima
  if(S.env.on)for(const p in S.env.p)if(S.env.p[p]&&D.p[p])cor[p]=[S.env.hex,S.env.fin,''];
  if(S.cd.on)for(const p in S.cd.p)if(S.cd.p[p]&&D.p[p])cor[p]=['#08090b',S.cd.fin,/^(emb|letra|simb)/.test(p)?'letra':p==='espelho'?'espelho':'piano'];
+ for(const p in cor)if(/^rodas/.test(p)&&D.p[p])D.p[p].cap=1;  // rodas em preto: raios polidos não sobem para grafite
  for(const p in cor)if(D.p[p+'2'])cor[p+'2']=cor[p];  // parte clara da mesma peça (ripas da grade): acompanha, com o próprio ponto de preto
  // peças grandes primeiro, emblemas por cima
  Object.keys(cor).sort((a,b)=>(cor[a][2]==='letra')-(cor[b][2]==='letra')).forEach(p=>pinta(D,D.p[p],...cor[p]));
@@ -127,7 +129,7 @@ function render(D,S,cv,opt={}){
   const t=(g?TOM[g]*(!frente&&g<=35?.78:1):1)*(frente?1:ex);vidro(D,D.v[z],t,g===70?[t*.86,t*.95,Math.min(1,t*1.1)]:[t,t+1/255,Math.min(1,t+3/255)]);}}
  if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
  if(cv.width!==D.w||cv.height!==D.h){cv.width=D.w;cv.height=D.h;}cv.getContext('2d').putImageData(D.img,0,0);}
-function acha(D,x,y,lista,vidros){const i=y*D.w+x;let m='',ma=.4;const T=vidros?D.v:D.p;
- for(const p of lista){const q=T[p];if(!q||x<q.x0||x>q.x1||y<q.y0||y>q.y1)continue;let a=0,b=q.idx.length-1;while(a<=b){const c=(a+b)>>1;if(q.idx[c]===i){if(q.al[c]>ma){m=p;ma=q.al[c];}break;}if(q.idx[c]<i)a=c+1;else b=c-1;}if(m)break;}return m;}
+function acha(D,x,y,lista,vidros){const i=y*D.w+x;let m='',ms=1e18;const T=vidros?D.v:D.p;
+ for(const p of lista){const q=T[p];if(!q||x<q.x0||x>q.x1||y<q.y0||y>q.y1)continue;let a=0,b=q.idx.length-1;while(a<=b){const c=(a+b)>>1;if(q.idx[c]===i){if(q.al[c]>.4&&q.idx.length<ms){m=p;ms=q.idx.length;}break;}if(q.idx[c]<i)a=c+1;else b=c-1;}}return m;}  // peça sobreposta: vale a menor (a lente da milha dentro do farol)
 window.MOTOR={abre,render,acha};
 })();

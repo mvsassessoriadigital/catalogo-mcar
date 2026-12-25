@@ -281,3 +281,39 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 .busca input::-webkit-search-cancel-button{display:none}.busca button{position:absolute;right:6px;width:40px;height:40px;font-size:26px;line-height:1;color:#9fb0c3;background:none;border:0}.busca input:placeholder-shown~button{display:none}
 .achou{margin:0 0 12px;font-size:16px;color:#dbe4ee}
 .lente #cv0{display:none}.car0 .lente #cv0{display:block}
+
+.gira{position:absolute;top:10px;right:10px;z-index:6;height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(5,7,11,.78);color:#fff;font:600 15px/1 Mont;backdrop-filter:blur(6px)}
+@media (min-width:1000px) and (orientation:landscape){.gira{display:none}}
+
+.acoes{display:none}
+@media (orientation:portrait) and (max-width:700px){
+ .acoes{display:flex;position:sticky;top:calc(88vw/var(--arn,1.333) - 1px);z-index:5;align-items:center;gap:8px;padding:6px 10px;background:var(--bg);height:56px;box-sizing:border-box}
+ .acoes footer{position:static!important;display:flex!important;flex-direction:row!important;gap:6px;flex:1;min-width:0}
+ .acoes footer button{height:44px;border:0;border-radius:22px;white-space:nowrap}
+ .acoes footer .vai{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 12px;font-size:16px;background:var(--wa);color:#04210f}.acoes footer .vai small{display:none}
+ .acoes footer .limpa{padding:0 12px;font:600 14px/1 Mont;background:#1b2330;color:#fff}
+ .acoes .gira,.acoes .grande{position:static;flex:none;height:44px;padding:0 12px;border-radius:22px;font-size:14px;display:flex!important;align-items:center;gap:6px;background:#1b2330;color:#fff;border:0}
+ .acoes .grande svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2}
+ #sim.vazio .acoes footer{display:none!important}
+ .abas{top:calc(88vw/var(--arn,1.333) + 55px)!important}
+}
+.acoes .gira[hidden]{display:none!important}
+
+@media (orientation:portrait) and (max-width:700px){.acoes .grande .gt{display:none}.acoes .grande{width:44px;padding:0;justify-content:center}.acoes .gira{padding:0 10px;font-size:13px;white-space:nowrap}.acoes footer .vai{padding:0 8px;font-size:15px}.acoes footer .limpa{padding:0 10px;font-size:13px}}
+
+@media (orientation:portrait) and (max-width:700px) and (max-height:720px){.acoes{position:static}.abas{top:calc(84vw/var(--arn,1.333) - 1px)!important}}
+
+/* vistas e antes/depois sempre à mão: pílulas pequenas sobre a foto presa (celular em pé) */
+@media (orientation:portrait) and (max-width:700px){
+ .gira{display:none!important}
+ .quadro>.barra{position:absolute;top:38px;right:8px;left:8px;z-index:6;min-height:0;padding:0;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;pointer-events:none}
+ .quadro>.barra>*{pointer-events:auto}
+ .quadro>.barra #azul{order:-1;margin-right:auto}
+ .quadro>.barra .seg{border:0;border-radius:17px;background:rgba(5,7,11,.8);backdrop-filter:blur(6px);padding:2px;flex:none}
+ .quadro>.barra .seg button{height:44px;padding:0 11px;font-size:13px;border-radius:22px;flex:none;color:#cfd8e3;border:8px solid transparent;background-clip:padding-box;min-width:44px}
+ .quadro>.barra .seg button[aria-pressed=true]{background:var(--az);color:#fff}
+ .quadro>.barra .bt,.quadro>.barra #azul{height:44px;padding:0 12px;font-size:13px;border-radius:22px;border:6px solid transparent;background-clip:padding-box;background:rgba(5,7,11,.8);color:#fff;flex:none;backdrop-filter:blur(6px)}
+ .quadro>.barra .bt[aria-pressed=true]{background:var(--az);color:#fff}
+ .quadro>.barra .bt i{width:12px;height:12px}
+ .quadro .et{top:auto;bottom:8px}
+}
