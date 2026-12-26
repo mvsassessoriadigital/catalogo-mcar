@@ -8,16 +8,16 @@
  "theme_color": "#05070b",
  "icons": [
   {
-   "src": "img/icone-512.png",
+   "src": "img/icone-sim-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "img/icone-1024.png",
+   "src": "img/icone-sim-1024.png",
    "sizes": "1024x1024",
    "type": "image/png",
-   "purpose": "any maskable"
+   "purpose": "any"
   }
  ]
 }
