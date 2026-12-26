@@ -64,6 +64,7 @@ function preta(p,w,fosco){
   R[k]=116*fL(luz(v)+(p.rf?5*luz(Math.min(99,p.rf[k])):0)+Math.min(.05,hi*.2)*f+rim[k]*rim[k]*.05)-16;if(p.cap)R[k]=Math.min(R[k],13);}
  return R;}
 function pinta(D,p,hex,fin,modo,ref){
+ if(hex==="#3c4045"&&/^(simb)?rodas/.test(p.id||"")){const o=D.out,{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c],w=v*(c===2?.62:.56)+Math.max(0,v-190)*.25;o[j+c]=v+a*(w-v);}}return;}  // fumê na roda: película fumê por cima da roda original, o cromado escurece e os detalhes ficam
  if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<9&&!/^(simb)?rodas/.test(p.id||'')){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
   for(let k=0,n=idx.length;k<n;k++){const j=idx[k]*4,a=al[k],f=k*3;for(let c=0;c<3;c++)o[j+c]=a===1?q[j+c]:o[j+c]+a*(q[j+c]-F[f+c]);}return;}
  const o=D.out,[Lt,at,bt]=lab(hex),ru=ref&&(Lt>=25||Math.hypot(at,bt)>=8)&&modo===''&&Math.abs(p.med-ref.m)<.35*ref.m,m=ru?Math.max(1,ref.m):Math.max(1,Lt<25&&Math.hypot(at,bt)<8&&p.med0||p.med),fosco=fin==='fosco',preto=Lt<25&&Math.hypot(at,bt)<8,letra=modo==='letra',{idx,al,F}=p,{L1,L6,L12,rim,D1}=mapas(p,D.w,letra);
@@ -84,7 +85,7 @@ function pinta(D,p,hex,fin,modo,ref){
   if(R)Ln=R[k];
   else if(letra)Ln=fosco?8+15*Math.pow(L1[k]/100,1.2):4+27*Math.pow(L1[k]/100,1.6)+rim[k]*6;  // emblema: a própria foto escurecida, então continua legível
   else if(fosco){const d=l6-m;Ln=Lt+(preto?(d>0?d*.2:d*.12)+dt*.12+(letra?9+rim[k]*16:peça?rim[k]*5:0):(claro?Lt*(Math.pow(L6[k]/m,1.7)-1):d*(d>0?.35:.5))+dt*.45);}
-  else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*.035);if(letra)Ln+=6;}
+  else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*(/^(simb)?rodas/.test(p.id||"")&&Lt>9?.005:.035));if(letra)Ln+=6;}
   else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?1:1.7)-1)+dt*(dt>0?2.4:.9):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55*(self.KC||1)+dt*.9*(self.KD||1);Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
   if(p.cap&&Ln>Lt){const h=Math.max(3,13-Lt);Ln=Lt+h*Math.tanh((Ln-Lt)/h*1.1);}  // rodas em preto: raios polidos não sobem para grafite
   let tr=0,tg=0,tb=0;
