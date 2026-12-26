@@ -64,7 +64,7 @@ function preta(p,w,fosco){
   R[k]=116*fL(luz(v)+(p.rf?luz(Math.min(99,p.rf[k])):0)+Math.min(.14,hi*.55)*f+rim[k]*rim[k]*.05)-16;if(p.cap)R[k]=Math.min(R[k],13);}
  return R;}
 function pinta(D,p,hex,fin,modo,ref){
- if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<8){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
+ if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<8&&!/^(simb)?rodas/.test(p.id||'')){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
   for(let k=0,n=idx.length;k<n;k++){const j=idx[k]*4,a=al[k],f=k*3;for(let c=0;c<3;c++)o[j+c]=a===1?q[j+c]:o[j+c]+a*(q[j+c]-F[f+c]);}return;}
  const o=D.out,[Lt,at,bt]=lab(hex),ru=ref&&(Lt>=25||Math.hypot(at,bt)>=8)&&modo===''&&Math.abs(p.med-ref.m)<.35*ref.m,m=ru?Math.max(1,ref.m):Math.max(1,Lt<25&&Math.hypot(at,bt)<8&&p.med0||p.med),fosco=fin==='fosco',preto=Lt<25&&Math.hypot(at,bt)<8,letra=modo==='letra',{idx,al,F}=p,{L1,L6,L12,rim,D1}=mapas(p,D.w,letra);
  const T=new Float32Array(1001*3);for(let i=0;i<=1000;i++){const Ln=i/10;let f=1-(Ln-Lt-8)/45;f=f<.25?.25:f>1?1:f;if(Ln<Lt&&Lt>1)f*=Math.min(1,.35+.65*Ln/Lt);const c=rgb(Ln,at*f,bt*f);T[i*3]=c[0];T[i*3+1]=c[1];T[i*3+2]=c[2];}

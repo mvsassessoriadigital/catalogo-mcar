@@ -68,7 +68,7 @@ function acha(q){const t=nz(q).split(' ').filter(Boolean);if(!t.length)return nu
  const sc=L.map(c=>{const pal=nome(c).split(' ');return [c,t.reduce((a,x)=>a+pt(x,pal),0)/t.length];}).filter(x=>x[1]>=.5).sort((a,b)=>b[1]-a[1]).slice(0,6);return {l:sc.map(x=>x[0]),ex:false};}
 function escolhe(){pedido++;document.title=TITULO0;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 // um carro por serviço: aparece original, a luz passa e fica pronto. Fotos feitas por ferramentas/fotos-capa.mjs. Dá para arrastar a luz com o dedo
-const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Volkswagen Jetta','pintura exposta','áreas do PPF frontal'],['cd','Ford Ranger','cromado de fábrica','cromados e rodas em preto, faróis fumê'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']].filter(c=>!(ENV_OFF&&c[0]==='env')),VC='25122034',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Volkswagen Jetta','pintura exposta','áreas do PPF frontal'],['cd','Ford Ranger','cromado de fábrica','cromados e rodas em preto, faróis fumê'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']].filter(c=>!(ENV_OFF&&c[0]==='env')),VC='26120843',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cena=(k,f)=>`img/c-${k}-${f}.webp?${VC}`;
 let hm=false,hx=0;
 function luz(e){const p=$('palco');p.style.setProperty('--c',(112-e*124)+'%');$('fio').style.opacity=e>0&&e<1?1:0;const c=CENA[hi%CENA.length],d=e>.5;$('leg').firstChild.textContent=d?'Depois':'Antes';$('leg').lastChild.textContent=c[1]+', '+c[d?3:2];}
@@ -82,7 +82,7 @@ function proxima(){hi++;heroi();}
 function inicio(){gira.hidden=true;document.title=TITULO0;if($('busca'))$('busca').value='';corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=25122034';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=26120843';s.onload=ok;s.onerror=no;document.head.append(s);});}
 const TITULO0=document.title;async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);document.title=c.marca+' '+c.nome+' · Simulador MCar';$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
