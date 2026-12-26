@@ -60,8 +60,8 @@ function preta(p,w,fosco){
  for(let k=0;k<n;k++){const a=L1[k],b=L12[k];
   if(fosco){const d=(b-m)/faixa,u=a-b;R[k]=13.5+(d>0?4.5:5)*Math.tanh(d)+(u<0?Math.max(-6,u*.28):Math.min(.6,u*.04));continue;}
   // o volume do fosco com mais contraste: fundo quase zero, a parte virada para a luz sobe lisa; por cima, o brilho das bordas e o reflexo real da foto
-  const d=(b-m)/faixa,t=Math.tanh(d),v=4+(d>0?15*t*t+3*t:2.6*t),hi=Math.max(0,luz(L6[k])-luz(b))*D1[k],f=Math.min(1,Math.max(0,(hi-.015)/.08));
-  R[k]=116*fL(luz(v)+(p.rf?luz(Math.min(99,p.rf[k])):0)+Math.min(.14,hi*.55)*f+rim[k]*rim[k]*.05)-16;if(p.cap)R[k]=Math.min(R[k],13);}
+  const d=(b-m)/faixa,t=Math.tanh(d),v=4+(d>0?12*t*t+3*t:2.6*t),hi=Math.max(0,luz(L6[k])-luz(b))*D1[k],f=Math.min(1,Math.max(0,(hi-.015)/.08));
+  R[k]=116*fL(luz(v)+(p.rf?5*luz(Math.min(99,p.rf[k])):0)+Math.min(.05,hi*.2)*f+rim[k]*rim[k]*.05)-16;if(p.cap)R[k]=Math.min(R[k],13);}
  return R;}
 function pinta(D,p,hex,fin,modo,ref){
  if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<8&&!/^(simb)?rodas/.test(p.id||'')){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
