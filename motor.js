@@ -71,7 +71,14 @@ function pinta(D,p,hex,fin,modo,ref){
  const claro=m>55,sobe=Math.max(5,(ru?ref.p98:p.p98)-m),peça=modo!=='';  // claro: carro branco ou prata, reflexo fraco na foto
  const gs=Math.min(peça?3:2.4,Math.max(.6,(peça?30:32)/sobe)),gd=claro?4.5:m>30?2:1.1,ga=letra?34:peça?38:claro?12:0,K=letra?46:modo==='espelho'?55:85,s=100-Lt;
  const R=preto&&modo===''?preta(p,D.w,fosco):null;
- const sm=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)},wp=modo===''?sm(Lt,52,60)*(1-sm(Lt,88,93))*(1-sm(Math.hypot(at,bt),5,11)):0,prata=wp>0;
+ const sm=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)},wp=modo===''?sm(Lt,52,60)*(1-sm(Lt,88,93))*(1-sm(Math.hypot(at,bt),5,11)):0,prata=wp>0,met=!prata&&modo===''&&!fosco&&!preto&&Lt>=10&&Lt<93&&!self.SEMPEROLA;
+ /* tinta metalica/perolada (consenso Gemini+ChatGPT, 26/12): 1) flop: luz e sombra mudam de tom, nao so de brilho (3 tabelas de cor misturadas por u); 2) flakes so na luz (envelope), grao em 3 escalas + faiscas de cauda pesada; 3) cinza neutro nunca ganha tinta azul */
+ let TF,TS,PA,SA,SD,KF,KS,WX=D.w;
+ if(met){const C0=Math.hypot(at,bt),h0=(Math.atan2(bt,at)*180/Math.PI+360)%360,neu=C0<10,esc=Lt<25,PS=self.PERO||1;
+  const dh=neu?0:(h0>=225&&h0<=305?-12:(h0<55||h0>=335?10:8)),kCf=neu?1:.78,kCs=neu?1:1.12,dbF=neu?-1.4:0,dbS=neu?.7:0;
+  const mk=(r,kc,db)=>{const c=Math.cos(r),s=Math.sin(r),U=new Float32Array(1001*3);for(let i=0;i<=1000;i++){const Ln=i/10;let f=1-(Ln-Lt-8)/45;f=f<.25?.25:f>1?1:f;if(Ln<Lt&&Lt>1)f*=Math.min(1,.35+.65*Ln/Lt);const c3=rgb(Ln,(at*c-bt*s)*kc*f,((at*s+bt*c)*kc+db)*f);U[i*3]=c3[0];U[i*3+1]=c3[1];U[i*3+2]=c3[2];}return U;};
+  TF=mk(dh*Math.PI/180,kCf,dbF);TS=mk(-dh*.8*Math.PI/180,kCs,dbS);PA=(esc?2.8:neu?4.2:3.6)*PS;SA=(esc?16:neu?17:19)*PS;SD=esc?.018:neu?.028:.024;KF=.26;KS=.12;}
+ const H=(a,b,s)=>{let h=Math.imul(a,374761393)+Math.imul(b,668265263)+s|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},ss=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)};
  const piso=!claro&&Lt>50?m*.5:0;  // cor clara em carro escuro: sombra funda da foto não vira mancha
  for(let k=0,n=idx.length;k<n;k++){const l12=Math.max(L12[k],piso),l6=Math.max(L6[k],piso),dt0=L1[k]-L12[k],dt=dt0>.6?(dt0-.6)*D1[k]:dt0<-.6?dt0+.6:0;let Ln;
   if(R)Ln=R[k];
@@ -79,13 +86,17 @@ function pinta(D,p,hex,fin,modo,ref){
   else if(fosco){const d=l6-m;Ln=Lt+(preto?(d>0?d*.2:d*.12)+dt*.12+(letra?9+rim[k]*16:peça?rim[k]*5:0):(claro?Lt*(Math.pow(L6[k]/m,1.7)-1):d*(d>0?.35:.5))+dt*.45);}
   else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*.035);if(letra)Ln+=6;}
   else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?1:1.7)-1)+dt*(dt>0?2.4:.9):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55*(self.KC||1)+dt*.9*(self.KD||1);Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
-  if(p.cap&&Ln>13)Ln=13;  // rodas em preto: raios polidos não sobem para grafite
+  if(p.cap&&Ln>Lt){const h=Math.max(3,13-Lt);Ln=Lt+h*Math.tanh((Ln-Lt)/h*1.1);}  // rodas em preto: raios polidos não sobem para grafite
   let tr=0,tg=0,tb=0;
   if(prata&&!R&&!letra&&!fosco){ // prata/cinza claro metálico: volume com mais contraste, grão fino fixo e leve perolado frio/quente
    const d=Ln-Lt,u=d/14,h=idx[k]*2654435761>>>0,g=((h^h>>>15)*2246822519>>>0)/4294967296-.5,sp=(((h>>>7)*374761393>>>0)%1000)>985?1:0;
-   Ln=Lt+wp*2.2+(d>0?d*1.3+wp*1.2*Math.min(1,d/6):d*1.22)+wp*(g*3+sp*2.6);
+   const PG=self.PG||2.0;Ln=Lt+wp*2.2+(d>0?d*1.3*PG+wp*1.2*Math.min(1,d/6):d*1.22*PG)+wp*(g*3+sp*2.6);
    const tq=u>1?1:u<-1?-1:u;if(tq>0){tr=wp*1.2*tq;tg=wp*.5*tq;tb=-wp*1.2*tq;}else{tr=wp*1.5*tq;tg=wp*.3*tq;tb=wp*.2*tq;}}
-  let q=Ln*10|0;q=(q<0?0:q>1000?1000:q)*3;const j=idx[k]*4,a=al[k],f=k*3,cr=T[q]+tr,cg=T[q+1]+tg,cb=T[q+2]+tb;
+  let wf=0,wl=0;
+  if(met&&!R&&!letra&&!fosco){const d=Ln-Lt,u=Math.min(1,Math.max(0,.5+d/32)),i=idx[k],x=i%WX,y=(i/WX)|0,E=ss(u,.18,.68)*(1-.45*ss(u,.9,1)),n=(H(x,y,11)*.6+H(x>>1,y>>1,29)*.3+H(x>>2,y>>2,53)*.1)*2-1,r=H(x,y,97),sp=r>1-SD?Math.pow((r-1+SD)/SD,2.2):0;
+   Ln+=d>0?d*KF:d*KS;Ln+=(n*PA+sp*SA)*E;wf=ss(u,.58,.96);wl=1-ss(u,.06,.42);}
+  let q=Ln*10|0;q=(q<0?0:q>1000?1000:q)*3;const j=idx[k]*4,a=al[k],f=k*3;let cr,cg,cb;
+  if(wf+wl>0){const w0=1-wf-wl;cr=T[q]*w0+TF[q]*wf+TS[q]*wl;cg=T[q+1]*w0+TF[q+1]*wf+TS[q+1]*wl;cb=T[q+2]*w0+TF[q+2]*wf+TS[q+2]*wl;}else{cr=T[q]+tr;cg=T[q+1]+tg;cb=T[q+2]+tb;}
   if(a===1){o[j]=cr;o[j+1]=cg;o[j+2]=cb;}
   else{o[j]+=a*(cr-F[f]);o[j+1]+=a*(cg-F[f+1]);o[j+2]+=a*(cb-F[f+2]);}}}
 function vidro(D,p,t,f){const o=D.out,h=.5*(1-t),{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c];o[j+c]=v+a*(v*f[c]+Math.max(0,v-150)*h-v);}}}
