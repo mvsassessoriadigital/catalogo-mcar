@@ -181,7 +181,7 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 @media (orientation:portrait){.chamada h1{font-size:76px}.chamada p{font-size:24px}#carros .chamada h1{font-size:68px}.garagem{grid-template-columns:1fr 1fr}}
 @media (orientation:portrait) and (min-width:1000px){.passo h3{font-size:26px}.passo p,.oque,.sol p,.sol small,.dentro figcaption,.prog{font-size:19px}.sol p{grid-template-columns:150px 1fr 64px}.dentro{max-width:760px}.card b{font-size:42px}.card small{font-size:20px}}
 @media (orientation:portrait) and (max-width:700px){.ext{display:none}.chamada h1{font-size:clamp(42px,12.6vw,58px)}.chamada p{font-size:17px;margin-top:8px}
- #carros{padding:0 16px 28px}#carros .topo{height:56px}#carros .chamada{margin:6px 0 16px}#carros .chamada h1{font-size:44px}#tipos{display:flex}#tipos button{flex:1 1 auto;padding:0 4px;font-size:15px}.garagem{grid-template-columns:1fr;gap:12px;margin-top:14px}.card{aspect-ratio:16/10}.card b{font-size:34px}
+ #carros{padding:0 16px 28px}#carros .topo{height:56px}#carros .chamada{margin:6px 0 16px}#carros .chamada h1{font-size:44px}#tipos{display:flex}#tipos button{flex:1 1 auto;padding:0 4px;font-size:15px}.garagem{grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.card{aspect-ratio:4/3;border-width:1px;border-radius:8px}.card span{left:9px;right:6px;bottom:8px}.card small{font-size:11px;margin-bottom:2px}.card b{font-size:19px;line-height:.98}
  .oque{font-size:17px}.passo{margin-top:34px}.passo h3{font-size:21px}.passo p{font-size:16px}.topo .volta{font-size:15px;white-space:nowrap}
 }
 /* ---- ver o carro em tela grande ---- */
