@@ -72,13 +72,14 @@ function pinta(D,p,hex,fin,modo,ref){
  const claro=m>55,sobe=Math.max(5,(ru?ref.p98:p.p98)-m),peça=modo!=='';  // claro: carro branco ou prata, reflexo fraco na foto
  const gs=Math.min(peça?3:2.4,Math.max(.6,(peça?30:32)/sobe)),gd=claro?4.5:m>30?2:1.1,ga=letra?34:peça?38:claro?12:0,K=letra?46:modo==='espelho'?55:85,s=100-Lt;
  const R=preto&&modo===''?preta(p,D.w,fosco):null;
- const sm=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)},wp=modo===''?sm(Lt,52,60)*(1-sm(Lt,88,93))*(1-sm(Math.hypot(at,bt),5,11)):0,prata=wp>0,met=!prata&&modo===''&&!fosco&&!preto&&Lt>=10&&Lt<93&&!self.SEMPEROLA;
+ const sm=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)},wp=modo===''?sm(Lt,52,60)*(1-sm(Lt,88,93))*(1-sm(Math.hypot(at,bt),5,11)):0,prata=wp>0,met=!prata&&modo===''&&!fosco&&!preto&&Lt>=10&&Lt<93&&!self.SEMPEROLA;const graf=met&&claro&&Lt<50&&Math.hypot(at,bt)<10&&!self.SEMGRAF;
  /* tinta metalica/perolada (consenso Gemini+ChatGPT, 26/12): 1) flop: luz e sombra mudam de tom, nao so de brilho (3 tabelas de cor misturadas por u); 2) flakes so na luz (envelope), grao em 3 escalas + faiscas de cauda pesada; 3) cinza neutro nunca ganha tinta azul */
  let TF,TS,PA,SA,SD,KF,KS,WX=D.w;
  if(met){const C0=Math.hypot(at,bt),h0=(Math.atan2(bt,at)*180/Math.PI+360)%360,neu=C0<10,esc=Lt<25,PS=self.PERO||1;
   const dh=neu?0:(h0>=225&&h0<=305?-12:(h0<55||h0>=335?10:8)),kCf=neu?1:.78,kCs=neu?1:1.12,dbF=neu?-1.4:0,dbS=neu?.7:0;
   const mk=(r,kc,db)=>{const c=Math.cos(r),s=Math.sin(r),U=new Float32Array(1001*3);for(let i=0;i<=1000;i++){const Ln=i/10;let f=1-(Ln-Lt-8)/45;f=f<.25?.25:f>1?1:f;if(Ln<Lt&&Lt>1)f*=Math.min(1,.35+.65*Ln/Lt);const c3=rgb(Ln,(at*c-bt*s)*kc*f,((at*s+bt*c)*kc+db)*f);U[i*3]=c3[0];U[i*3+1]=c3[1];U[i*3+2]=c3[2];}return U;};
-  TF=mk(dh*Math.PI/180,kCf,dbF);TS=mk(-dh*.8*Math.PI/180,kCs,dbS);PA=(esc?2.8:neu?4.2:3.6)*PS;SA=(esc?16:neu?17:19)*PS;SD=esc?.018:neu?.028:.024;KF=.26;KS=.12;}
+  TF=mk(dh*Math.PI/180,kCf,dbF);TS=mk(-dh*.8*Math.PI/180,kCs,dbS);PA=(esc?2.8:neu?4.2:3.6)*PS;SA=(esc?16:neu?17:19)*PS;SD=esc?.018:neu?.028:.024;KF=.26;KS=.12;
+  if(graf){const tab=(da,db)=>{const U=new Float32Array(3003);for(let i=0;i<=1000;i++){const L=i/10,f=sm(L,2,22)*(1-sm(L,72,98)),c=rgb(L,(at+da)*f,(bt+db)*f);U[i*3]=c[0];U[i*3+1]=c[1];U[i*3+2]=c[2];}return U;};TF=tab(-.55,-3.2);TS=tab(1.35,.85);PA=4.8*PS;SA=23*PS;SD=.016;KF=.32;KS=.09;}}
  const H=(a,b,s)=>{let h=Math.imul(a,374761393)+Math.imul(b,668265263)+s|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},ss=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)};
  const KCm=self.KC||(Lt<45?9:1),KDm=self.KD||(Lt<45?9:1),piso=!claro&&Lt>50?m*.5:0;  // cor clara em carro escuro: sombra funda da foto não vira mancha
  for(let k=0,n=idx.length;k<n;k++){const l12=Math.max(L12[k],piso),l6=Math.max(L6[k],piso),dt0=L1[k]-L12[k],dt=dt0>.6?(dt0-.6)*D1[k]:dt0<-.6?dt0+.6:0;let Ln;
@@ -86,6 +87,7 @@ function pinta(D,p,hex,fin,modo,ref){
   else if(letra)Ln=fosco?8+15*Math.pow(L1[k]/100,1.2):4+27*Math.pow(L1[k]/100,1.6)+rim[k]*6;  // emblema: a própria foto escurecida, então continua legível
   else if(fosco){const d=l6-m;Ln=Lt+(preto?(d>0?d*.2:d*.12)+dt*.12+(letra?9+rim[k]*16:peça?rim[k]*5:0):(claro?Lt*(Math.pow(L6[k]/m,1.7)-1):d*(d>0?.35:.5))+dt*.45);}
   else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*(/^(simb)?rodas/.test(p.id||"")&&Lt>9?.005:.035));if(letra)Ln+=6;}
+  else if(graf){const r=Math.max(0,l12/m),u=sm(l12-m,0,Math.max(6,100-m)),forma=Lt*Math.pow(r,r<1?4.2:3.4),spec=32*u*u+rim[k]*(5+9*u),det=dt*(dt>0?4.8:1.65),x=forma-Lt+spec+det,teto=96-Lt;Ln=x>0?Lt+teto*Math.tanh(x/teto):Math.max(2.5,Lt+x);}
   else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?(Lt<45?1.9:1):(Lt<45?2.2:1.7))-1)+dt*(dt>0?(Lt<45?4.6:2.4):(Lt<45?1.6:.9)):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55*KCm+dt*.9*KDm;Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
   if(p.cap&&Ln>Lt){const h=Math.max(3,(/^(simb)?rodas/.test(p.id||"")?25:13)-Lt);Ln=Lt+h*Math.tanh((Ln-Lt)/h*1.1);}  // rodas em preto: raios polidos não sobem para grafite
   let tr=0,tg=0,tb=0;
@@ -95,7 +97,7 @@ function pinta(D,p,hex,fin,modo,ref){
    const tq=u>1?1:u<-1?-1:u;if(tq>0){tr=wp*1.2*tq;tg=wp*.5*tq;tb=-wp*1.2*tq;}else{tr=wp*1.5*tq;tg=wp*.3*tq;tb=wp*.2*tq;}}
   let wf=0,wl=0;
   if(met&&!R&&!letra&&!fosco){const d=Ln-Lt,u=Math.min(1,Math.max(0,.5+d/32)),i=idx[k],x=i%WX,y=(i/WX)|0,E=ss(u,.18,.68)*(1-.45*ss(u,.9,1)),n=(H(x,y,11)*.6+H(x>>1,y>>1,29)*.3+H(x>>2,y>>2,53)*.1)*2-1,r=H(x,y,97),sp=r>1-SD?Math.pow((r-1+SD)/SD,2.2):0;
-   Ln+=d>0?d*KF:d*KS;Ln+=(n*PA+sp*SA)*E;wf=ss(u,.58,.96);wl=1-ss(u,.06,.42);}
+   Ln+=d>0?d*KF:d*KS;Ln+=(n*PA+sp*SA)*E;wf=ss(u,.58,.96);wl=1-ss(u,.06,.42);if(graf){wf=sm(Ln,Lt-2,Lt+28)*.92;wl=(1-wf)*Math.min(.85,.65*(1-sm(Ln,6,Lt))+rim[k]*.35);}}
   let q=Ln*10|0;q=(q<0?0:q>1000?1000:q)*3;const j=idx[k]*4,a=al[k],f=k*3;let cr,cg,cb;
   if(wf+wl>0){const w0=1-wf-wl;cr=T[q]*w0+TF[q]*wf+TS[q]*wl;cg=T[q+1]*w0+TF[q+1]*wf+TS[q+1]*wl;cb=T[q+2]*w0+TF[q+2]*wf+TS[q+2]*wl;}else{cr=T[q]+tr;cg=T[q+1]+tg;cb=T[q+2]+tb;}
   if(a===1){o[j]=cr;o[j+1]=cg;o[j+2]=cb;}
