@@ -102,6 +102,7 @@ function pinta(D,p,hex,fin,modo,ref){
   else{o[j]+=a*(cr-F[f]);o[j+1]+=a*(cg-F[f+1]);o[j+2]+=a*(cb-F[f+2]);}}}
 function vidro(D,p,t,f){const o=D.out,h=.5*(1-t),{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c];o[j+c]=v+a*(v*f[c]+Math.max(0,v-150)*h-v);}}}
 /* fumê de farol e lanterna: 50 (claro, ainda se vê tudo dentro) e 20 (escuro, quase some apagado). O brilho da lente continua por cima */
+function fumeM(D,p,n){const o=D.out,q=n===20?.2:.4,cap=n===20?48:92,{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c],w=Math.min(v*q,cap);o[j+c]=v+a*(w-v);}}} /* farol de milha: o LED da foto apaga junto com o fumê (regra 27/12) */
 function fume(D,p,n){const o=D.out,q=n===20?.2:.5,h=n===20?.3:.22,{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c];o[j+c]=v+a*(v*q+Math.max(0,v-200)*h-v);}}}
 function ppf(D,ps,fosco,azul){
  const n=D.w*D.h,key=ps.map(p=>p.id).join();let U=D.U;
@@ -139,7 +140,7 @@ function render(D,S,cv,opt={}){
  Object.keys(cor).sort((a,b)=>(cor[a][2]==='letra')-(cor[b][2]==='letra')).forEach(p=>pinta(D,D.p[p],...cor[p]));
  if(S.pel.on){const pb=S.pel.pb,ex=pb?1-.22*(1-TOM[pb]):1;for(const z in D.v){const frente=z==='pb',g=frente?pb:S.pel.dia;if(!g&&(frente||ex===1))continue;
   const t=(g?TOM[g]*(!frente&&g<=35?.78:1):1)*(frente?1:ex);vidro(D,D.v[z],t,g===70?[t*.86,t*.95,Math.min(1,t*1.1)]:[t,t+1/255,Math.min(1,t+3/255)]);}}
- if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);if(S.ppf.fm&&D.p.lmilha)fume(D,D.p.lmilha,S.ppf.fm);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
+ if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);if(S.ppf.fm&&D.p.lmilha)fumeM(D,D.p.lmilha,S.ppf.fm);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
  if(cv.width!==D.w||cv.height!==D.h){cv.width=D.w;cv.height=D.h;}cv.getContext('2d').putImageData(D.img,0,0);}
 function acha(D,x,y,lista,vidros){const i=y*D.w+x;let m='',ms=1e18;const T=vidros?D.v:D.p;
  for(const p of lista){const q=T[p];if(!q||x<q.x0||x>q.x1||y<q.y0||y>q.y1)continue;let a=0,b=q.idx.length-1;while(a<=b){const c=(a+b)>>1;if(q.idx[c]===i){if(q.al[c]>.4&&q.idx.length<ms){m=p;ms=q.idx.length;}break;}if(q.idx[c]<i)a=c+1;else b=c-1;}}return m;}  // peça sobreposta: vale a menor (a lente da milha dentro do farol)
