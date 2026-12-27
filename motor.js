@@ -81,7 +81,7 @@ function pinta(D,p,hex,fin,modo,ref){
   TF=mk(dh*Math.PI/180,kCf,dbF);TS=mk(-dh*.8*Math.PI/180,kCs,dbS);PA=(esc?2.8:neu?4.2:3.6)*PS;SA=(esc?16:neu?17:19)*PS;SD=esc?.018:neu?.028:.024;KF=.26;KS=.12;
   if(graf){const tab=(da,db)=>{const U=new Float32Array(3003);for(let i=0;i<=1000;i++){const L=i/10,f=sm(L,2,22)*(1-sm(L,72,98)),c=rgb(L,(at+da)*f,(bt+db)*f);U[i*3]=c[0];U[i*3+1]=c[1];U[i*3+2]=c[2];}return U;};TF=tab(-.55,-3.2);TS=tab(1.35,.85);PA=4.8*PS;SA=23*PS;SD=.016;KF=.32;KS=.09;}}
  const H=(a,b,s)=>{let h=Math.imul(a,374761393)+Math.imul(b,668265263)+s|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},ss=(x,a,b)=>{x=(x-a)/(b-a);return x<0?0:x>1?1:x*x*(3-2*x)};
- const KCm=self.KC||(Lt<45?9:1),KDm=self.KD||(Lt<45?9:1),piso=!claro&&Lt>50?m*.5:0;  // cor clara em carro escuro: sombra funda da foto não vira mancha
+ const KCm=self.KC||1,KDm=self.KD||1,piso=!claro&&Lt>50?m*.5:0;  // cor clara em carro escuro: sombra funda da foto não vira mancha
  for(let k=0,n=idx.length;k<n;k++){const l12=Math.max(L12[k],piso),l6=Math.max(L6[k],piso),dt0=L1[k]-L12[k],dt=dt0>.6?(dt0-.6)*D1[k]:dt0<-.6?dt0+.6:0;let Ln;
   if(R)Ln=R[k];
   else if(letra)Ln=fosco?8+15*Math.pow(L1[k]/100,1.2):4+27*Math.pow(L1[k]/100,1.6)+rim[k]*6;  // emblema: a própria foto escurecida, então continua legível
