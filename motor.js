@@ -125,7 +125,7 @@ async function abre(V,passo){ // V: {w,h,base,pecas:{id:uri},vidros:{id:uri}}
  /* carro escuro: peça estreita só com reflexo (capô visto de lado) não pode ser tratada como pintura clara */
  const LAT=['capo','paralama','portas','lattras','pc','teto','colunas'].map(k=>D.p[k]).filter(Boolean);let sn=0,sm=0;LAT.forEach(p=>{sn+=p.idx.length;sm+=p.med*p.idx.length;});if(sn&&sm/sn<30)LAT.forEach(p=>{p.med0=p.med;p.med=Math.min(p.med,22);});
  /* carro de tom médio (cinza, verde-cinza): peças que caem dos dois lados do limite claro/escuro usam a mesma referência, senão o capô sai de outra cor */
- const MD=LAT.concat(['tampa','pctras','estepe'].map(k=>D.p[k]).filter(Boolean)),mm=sn?sm/sn:0;if(mm>40&&mm<60&&LAT.some(p=>p.med>55)&&LAT.some(p=>p.med<=55))MD.forEach(p=>{p.med0=p.med;p.med=Math.min(55,Math.round(mm));});
+ const MD=LAT.concat(['tampa','pctras','estepe'].map(k=>D.p[k]).filter(Boolean)),mm=sn?sm/sn:0;if(mm>40&&mm<68&&LAT.some(p=>p.med>55)&&LAT.some(p=>p.med<=55))MD.forEach(p=>{p.med0=p.med;p.med=Math.min(55,Math.round(mm));});
  if(V.piano)D.piano=pix(await img(V.piano),V.w,V.h);
  if(V.reflexo){const q=pix(await img(V.reflexo),V.w,V.h);for(const k in D.p){const p=D.p[k];let s=0;const f=new Float32Array(p.idx.length);for(let i=0;i<f.length;i++)s+=f[i]=q[p.idx[i]*4]/2.55;if(s>f.length*.2||k==='pc'||k==='pctras'||k==='colunas')p.rf=f;}}
  D.img=new ImageData(V.w,V.h);D.out=D.img.data;return D;}
