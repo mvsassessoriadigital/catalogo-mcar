@@ -88,7 +88,7 @@ function pinta(D,p,hex,fin,modo,ref){
   else if(fosco){const d=l6-m;Ln=Lt+(preto?(d>0?d*.2:d*.12)+dt*.12+(letra?9+rim[k]*16:peça?rim[k]*5:0):(claro?Lt*(Math.pow(L6[k]/m,1.7)-1):d*(d>0?.35:.5))+dt*.45);}
   else if(preto){const d=L12[k]-m,x=(d>0?sobe*gs*(m>30?.8:1.2)*Math.pow(d/sobe,1.35):d*.45)+(dt>0?dt*gd:dt*1.2)+rim[k]*ga;Ln=x>0?Lt+K*(1-Math.exp(-x/K)):Lt*Math.exp(x*(/^(simb)?rodas/.test(p.id||"")&&Lt>9?.005:.035));if(letra)Ln+=6;}
   else if(graf){const r=Math.max(0,l12/m),u=sm(l12-m,0,Math.max(6,100-m)),forma=Lt*Math.pow(r,r<1?4.2:3.4),spec=32*u*u+rim[k]*(5+9*u),det=dt*(dt>0?4.8:1.65),x=forma-Lt+spec+det,teto=96-Lt;Ln=x>0?Lt+teto*Math.tanh(x/teto):Math.max(2.5,Lt+x);}
-  else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?(Lt<45?1.9:1):(Lt<45?2.2:1.7))-1)+dt*(dt>0?(Lt<45?4.6:2.4):(Lt<45?1.6:.9)):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?.12:.2)-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55*KCm+dt*.9*KDm;Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
+  else{const x=claro?Lt*(Math.pow(L12[k]/m,L12[k]>m?(Lt<45?1.9:1):(Lt<45?2.2:1.7))-1)+dt*(dt>0?(Lt<45?4.6:2.4):(Lt<45?1.6:.9)):Lt>65?(Lt-4)*Math.pow((l12+14)/(m+14),l12>m?(Lt>88?self.BRH||.12:.12):(Lt>88?self.BRS||.2:.2))-Lt+dt*(dt>0?.9:m<18||p.med0>p.med?.4:1.1):(l12-m)*.55*KCm+dt*.9*KDm;Ln=Lt+(x>0?s*(1-Math.exp(-x/s)):x);}
   if(p.cap&&Ln>Lt){const h=Math.max(3,(/^(simb)?rodas/.test(p.id||"")?25:13)-Lt);Ln=Lt+h*Math.tanh((Ln-Lt)/h*1.1);}  // rodas em preto: raios polidos não sobem para grafite
   let tr=0,tg=0,tb=0;
   if(prata&&!R&&!letra&&!fosco){ // prata/cinza claro metálico: volume com mais contraste, grão fino fixo e leve perolado frio/quente
