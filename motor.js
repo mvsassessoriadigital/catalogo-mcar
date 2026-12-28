@@ -64,6 +64,7 @@ function preta(p,w,fosco){
   R[k]=116*fL(luz(v)+(p.rf?5*luz(Math.min(99,p.rf[k])):0)+Math.min(.05,hi*.2)*f+rim[k]*rim[k]*.05)-16;if(p.cap)R[k]=Math.min(R[k],13);}
  return R;}
 function pinta(D,p,hex,fin,modo,ref){
+ if(hex==="#0b0c0e"&&/^(simb)?rodas/.test(p.id||"")){const o=D.out,{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c],w=v*.2+Math.max(0,v-150)*.22+(c===2?2:0);o[j+c]=v+a*(w-v);}}return;}  // roda preta: escurece mantendo raios, sombra e brilho (não chapa)
  if(hex==="#3c4045"&&/^(simb)?rodas/.test(p.id||"")){const o=D.out,{idx,al}=p;for(let k=0;k<idx.length;k++){const j=idx[k]*4,a=al[k];for(let c=0;c<3;c++){const v=o[j+c],w=v*(c===2?.62:.56)+Math.max(0,v-190)*.25;o[j+c]=v+a*(w-v);}}return;}  // fumê na roda: película fumê por cima da roda original, o cromado escurece e os detalhes ficam
  if(D.piano&&modo===''&&fin!=='fosco'&&lab(hex)[0]<9&&!/^(simb)?rodas/.test(p.id||'')){const o=D.out,q=D.piano,{idx,al,F}=p;  // black piano: a própria peça da foto em preto brilho
   for(let k=0,n=idx.length;k<n;k++){const j=idx[k]*4,a=al[k],f=k*3;for(let c=0;c<3;c++)o[j+c]=a===1?q[j+c]:o[j+c]+a*(q[j+c]-F[f+c]);}return;}
