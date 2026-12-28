@@ -67,9 +67,9 @@ function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let
 function acha(q){const t=nz(q).split(' ').filter(Boolean);if(!t.length)return null;const nome=c=>nz(c.marca+' '+c.nome),dir=L.filter(c=>{const n=nome(c);return t.every(x=>n.includes(x));});if(dir.length)return {l:dir,ex:true};
  const pt=(x,pal)=>Math.max(...pal.map(w=>w.startsWith(x)||w.includes(x)?1:1-lev(x,w.slice(0,Math.max(x.length,3)))/Math.max(x.length,3)));
  const sc=L.map(c=>{const pal=nome(c).split(' ');return [c,t.reduce((a,x)=>a+pt(x,pal),0)/t.length];}).filter(x=>x[1]>=.5).sort((a,b)=>b[1]-a[1]).slice(0,6);return {l:sc.map(x=>x[0]),ex:false};}
-function escolhe(){pedido++;document.title=TITULO0;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
+function escolhe(){endereco(RAIZ,1);pedido++;document.title=TITULO0;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 // um carro por serviço: aparece original, a luz passa e fica pronto. Fotos feitas por ferramentas/fotos-capa.mjs. Dá para arrastar a luz com o dedo
-const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Fiat Toro','pintura exposta','áreas do PPF frontal'],['cd','Toyota Hilux','cromado de fábrica','cromados e rodas em preto, faróis fumê'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']].filter(c=>!(ENV_OFF&&c[0]==='env')),VC='27122247',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Fiat Toro','pintura exposta','áreas do PPF frontal'],['cd','Toyota Hilux','cromado de fábrica','cromados e rodas em preto, faróis fumê'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']].filter(c=>!(ENV_OFF&&c[0]==='env')),VC='27122251',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cena=(k,f)=>`img/c-${k}-${f}.webp?${VC}`;
 let hm=false,hx=0;
 function luz(e){const p=$('palco');p.style.setProperty('--c',(112-e*124)+'%');$('fio').style.opacity=e>0&&e<1?1:0;const c=CENA[hi%CENA.length],d=e>.5;$('leg').firstChild.textContent=d?'Depois':'Antes';$('leg').lastChild.textContent=c[1]+', '+c[d?3:2];}
@@ -80,11 +80,12 @@ async function heroi(){clearTimeout(ht);cancelAnimationFrame(hr);if($('inicio').
  if(!CALMO){const t0=performance.now()+500,q=t=>{if(hm)return;const k=Math.min(1,Math.max(0,(t-t0)/1000));luz(k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);if(k<1)hr=requestAnimationFrame(q);};hr=requestAnimationFrame(q);}
  ht=setTimeout(proxima,3000);}
 function proxima(){hi++;heroi();}
-function inicio(){gira.hidden=true;document.title=TITULO0;if($('busca'))$('busca').value='';corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
+function inicio(){endereco(RAIZ,1);gira.hidden=true;document.title=TITULO0;if($('busca'))$('busca').value='';corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=27122247';s.onload=ok;s.onerror=no;document.head.append(s);});}
-const TITULO0=document.title;async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);document.title=c.marca+' '+c.nome+' · Simulador MCar';$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=27122251';s.onload=ok;s.onerror=no;document.head.append(s);});}
+const TITULO0=document.title;const RAIZ=location.pathname.replace(/[^\/]*$/,''),SLUG=c=>(c.marca+c.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');function endereco(u,troca){try{if(/^https?:$/.test(location.protocol)&&location.pathname!==u)history[troca?'replaceState':'pushState'](null,'',u);}catch(e){}}
+async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);document.title=c.marca+' '+c.nome+' · Simulador MCar';if(!document.body.classList.contains('cli'))endereco(RAIZ+SLUG(c)+'/');$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
  if(eu!==pedido)return;C=DADOS[id];
  // trocou de carro: as escolhas continuam, só saem as peças que este não tem
@@ -176,6 +177,7 @@ function giraTxt(v){const ks=C?Object.keys(C.vistas):[];gira.hidden=ks.length<2;
 $('vistas').onclick=e=>{const b=e.target.closest('[data-v]');if(b&&b.dataset.v!==V)vista(b.dataset.v);};
 $('limpa').onclick=()=>{const k=S.car;S=novo();S.car=k;compara(false);tela();aviso('Tudo limpo');};
 $('azul').onclick=()=>{azul=!azul;tela();};
+addEventListener('popstate',()=>{if(!$('sim').hidden&&location.pathname===RAIZ)$('volta').click();});
 $('volta').onclick=()=>{const id=C&&C.id;escolhe();const b=id&&$('garagem').querySelector('[data-c="'+id+'"]');if(b)b.scrollIntoView({block:'center'});};$('capa').onclick=inicio;
 // link direto por carro: /byd ou /?c=byd abre o simulador desse carro (Trocar carro volta ao menu normal)
 if(new URLSearchParams(location.search).get('k'))document.body.classList.add('cli');{const ALIAS={bydking:'byd'},q=(new URLSearchParams(location.search).get('c')||'').toLowerCase(),id=ALIAS[q]||q;if(id&&L.some(x=>x.id===id))carro(id);}
