@@ -340,6 +340,62 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 .topo h2{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.02;overflow-wrap:anywhere}
 @media (orientation:portrait) and (max-width:700px){.topo h2{font-size:clamp(15px,4.3vw,22px)}}
 
-.cli #volta,.cli #link{display:none!important}#link{padding:0 10px;gap:6px}#link svg{width:22px;height:22px}
+.cli:not(.multi) #volta,.cli #link{display:none!important}.cli #envia{display:none!important}#link{padding:0 10px;gap:6px}#link svg{width:22px;height:22px}
 
 /* celular baixo: Frente/Traseira, Antes e depois e Pedir orçamento ficam sempre presos sob a foto (Marcos, 27/12) */
+
+.envia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;font-size:15px;color:#dbe4ee}.envia #selN{flex:1 1 200px;opacity:.85}.envia .bt{padding:0 14px;min-height:40px}.envia:not(.on) #selN,.envia:not(.on) .selenv,.envia:not(.on) #selCopia{display:none}.selenv{display:flex;align-items:center;gap:6px}
+.garagem.selmodo .card{opacity:.6}.garagem.selmodo .card.sel{opacity:1;border-color:#4da3ff;box-shadow:0 0 0 3px #4da3ff}.card.sel::after{content:"\2713";position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:#4da3ff;color:#fff;font:700 20px/30px system-ui;text-align:center}
+
+/* visor de baixo (celular em pé), mais organizado e premium: faixa opaca, abas coladas logo abaixo, nada aparece por trás (Marcos, 29/12) */
+@media (orientation:portrait) and (max-width:700px){
+ .acoes{background:linear-gradient(180deg,#0d1118,#080a0f)!important;border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 16px 24px -16px rgba(0,0,0,.95);padding:10px 12px 12px!important;row-gap:10px!important;column-gap:8px}
+ .acoes>.barra{gap:8px}
+ .acoes>.barra .seg{background:#141a24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:3px}
+ .acoes>.barra .seg button{height:38px;padding:0 16px;font-size:15px;font-weight:600;letter-spacing:.2px}
+ .acoes>.barra .seg button[aria-pressed=true]{background:linear-gradient(180deg,#3d73d6,#2c5bb8);box-shadow:0 2px 8px rgba(44,91,184,.45)}
+ .acoes>.barra .bt{height:44px;background:#141a24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:14px;font-weight:600;padding:0 14px}
+ .acoes>.barra .bt[aria-pressed=true]{background:linear-gradient(180deg,#3d73d6,#2c5bb8)}
+ .acoes .grande{margin-left:auto;background:#141a24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+ .acoes footer .limpa{height:46px;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);padding:0 20px}
+ .acoes footer .vai{height:46px;border-radius:23px;background:linear-gradient(180deg,#62de87,#30c261);box-shadow:0 6px 16px rgba(48,194,97,.32);font-weight:700;letter-spacing:.4px}
+ .acoes footer .vai:disabled{background:#1b2330;color:#8794a6;box-shadow:none}
+ #sim>.topo{position:sticky;top:0;z-index:7;background:linear-gradient(180deg,#0d1118,#080a0f);border-bottom:1px solid rgba(255,255,255,.06)}
+ #sim .quadro{top:calc(56px - 12vw/var(--arn,1.333))}
+ .acoes{top:calc(56px + 88vw/var(--arn,1.333) - 1px)}
+ #sim .abas{top:calc(56px + 88vw/var(--arn,1.333) + var(--ah,104px) - 1px)!important}
+}
+
+/* sem a aba Rodas (a cor das rodas fica dentro do Chrome delete): as abas dividem a largura por igual */
+.abas,#sim .abas{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}
+
+/* botãozinho no cantinho da foto: alterna entre o original (sem edição) e o projeto (com serviços) */
+.alterna{position:absolute;left:8px;bottom:8px;z-index:6;display:none;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:rgba(5,7,11,.78);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.16)}
+.alterna svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.quadro.pronto:not(.cmp) .alterna{display:flex}.alterna[aria-pressed=true]{background:#2c5bb8;border-color:transparent}
+.quadro.orig #cv{visibility:hidden}
+
+@media (orientation:portrait) and (max-width:700px){
+ .acoes>.barra .seg button{padding:0 12px;font-size:14px}
+ .acoes>.barra .bt{padding:0 12px;font-size:14px}
+ .acoes{padding-left:10px!important;padding-right:10px!important}
+}
+
+/* celular em pé: botão de tela cheia dentro da foto (canto de cima) e PPF em azul ao lado do Meio a meio */
+@media (orientation:portrait) and (max-width:700px){
+ #sim .quadro>.grande{position:absolute;top:8px;right:8px;bottom:auto;left:auto;z-index:6;width:42px;height:42px;padding:0;border:0;border-radius:21px;justify-content:center;background:rgba(5,7,11,.72);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+ #sim .quadro>.grande .gt{display:none}#sim .quadro>.grande svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2}
+ .acoes>.barra{flex-wrap:wrap;row-gap:8px}
+ .acoes>.barra #azul{order:0;margin:0;height:44px;padding:0 12px;font-size:14px;font-weight:600;border-radius:22px;border:0;background:#141a24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:#fff;flex:none;white-space:nowrap;display:flex;align-items:center;gap:7px;backdrop-filter:none}
+ .acoes>.barra #azul[aria-pressed=true]{background:linear-gradient(180deg,#3d73d6,#2c5bb8)}
+ .acoes>.barra #azul[hidden]{display:none!important}
+ .acoes>.barra #azul i{width:12px;height:12px}
+}
+
+@media (orientation:portrait) and (max-width:700px){
+ .acoes>.barra{gap:6px}
+ .acoes>.barra .seg button{padding:0 9px;font-size:13px;height:38px}
+ .acoes>.barra .bt{padding:0 10px;font-size:13px}
+ .acoes>.barra #azul{padding:0 10px;font-size:13px;gap:6px}
+ .acoes>.barra #azul i{width:10px;height:10px}
+}

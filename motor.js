@@ -113,7 +113,8 @@ function ppf(D,ps,fosco,azul){
   y0=Math.max(0,y0-4);y1=Math.min(D.h-1,y1+4);let s=U.subarray(y0*D.w,(y1+1)*D.w);const t=D.p.letreiro;if(t){s=s.slice();const z=y0*D.w;for(let k=0;k<t.idx.length;k++){const i=t.idx[k]-z;if(i>=0&&i<s.length&&t.al[k]>s[i])s[i]=t.al[k];}} /* o brilho da borda do filme não contorna letra por letra */
   U.b=blur(s,D.w,y1-y0+1,2);U.y0=y0;U.y1=y1;D.U=U;D.uk=key;}
  const o=D.out;
- if(fosco)ps.forEach(p=>{const S=mapas(p,D.w,false).L6;for(let k=0;k<p.idx.length;k++){const j=p.idx[k]*4,a=p.al[k],g=p.L[k]>1?Math.min(1.5,Math.max(.4,(S[k]+(p.L[k]-S[k])*.35)/p.L[k])):1;for(let c=0;c<3;c++)o[j+c]+=a*(o[j+c]*(g*.93)+12-o[j+c]);}});
+ if(fosco&&self.KF)ps.forEach(p=>{const S=mapas(p,D.w,false).L6;for(let k=0;k<p.idx.length;k++){const j=p.idx[k]*4,a=p.al[k],l=p.L[k];let t=l>1?S[k]+(l-S[k])*.3:l;if(t>135)t=135+(t-135)*.45;const g=l>1?Math.min(1.5,Math.max(.4,t/l)):1,r=o[j],e=o[j+1],b=o[j+2],R=r*g,G=e*g,B=b*g,y=.3*R+.59*G+.11*B;o[j]=r+a*(y+(R-y)*.8+9-r);o[j+1]=e+a*(y+(G-y)*.8+9-e);o[j+2]=b+a*(y+(B-y)*.8+9-b);}}); /* fosco (satin) dos Omoda/Jaecoo: sem reflexo de brilho, volume suave, tom leitoso levemente dessaturado */
+ else if(fosco)ps.forEach(p=>{const S=mapas(p,D.w,false).L6;for(let k=0;k<p.idx.length;k++){const j=p.idx[k]*4,a=p.al[k],g=p.L[k]>1?Math.min(1.5,Math.max(.4,(S[k]+(p.L[k]-S[k])*.35)/p.L[k])):1;for(let c=0;c<3;c++)o[j+c]+=a*(o[j+c]*(g*.93)+12-o[j+c]);}});
  if(azul){const b=U.b,z=U.y0*D.w;for(let i=z,f=(U.y1+1)*D.w;i<f;i++){const A=U[i],B=b[i-z];if(!A&&!B)continue;const j=i*4,e=A*Math.max(0,4*B*(1-B)-.25)*.6,t=A*.42;
   o[j]=(o[j]*(1-t)+70*t)*(1-e)+190*e;o[j+1]=(o[j+1]*(1-t)+155*t)*(1-e)+225*e;o[j+2]=(o[j+2]*(1-t)+255*t)*(1-e)+255*e;}}}
 async function abre(V,passo){ // V: {w,h,base,pecas:{id:uri},vidros:{id:uri}}
@@ -143,7 +144,7 @@ function render(D,S,cv,opt={}){
  Object.keys(cor).sort((a,b)=>(cor[a][2]==='letra')-(cor[b][2]==='letra')).forEach(p=>pinta(D,D.p[p],...cor[p]));
  if(S.pel.on){const pb=S.pel.pb,ex=pb?1-.22*(1-TOM[pb]):1;for(const z in D.v){const frente=z==='pb',g=frente?pb:S.pel.dia;if(!g&&(frente||ex===1))continue;
   const t=(g?TOM[g]*(!frente&&g<=35?.78:1):1)*(frente?1:ex);vidro(D,D.v[z],t,g===70?[t*.86,t*.95,Math.min(1,t*1.1)]:[t,t+1/255,Math.min(1,t+3/255)]);}}
- if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);if(S.ppf.fm&&D.p.lmilha)fumeM(D,D.p.lmilha,S.ppf.fm);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul);}
+ if(S.ppf.on){if(S.ppf.ff&&D.p.farol)fume(D,D.p.farol,S.ppf.ff);if(S.ppf.fl&&D.p.lanterna)fume(D,D.p.lanterna,S.ppf.fl);if(S.ppf.fm&&D.p.lmilha)fumeM(D,D.p.lmilha,S.ppf.fm);const ps=Object.keys(S.ppf.p).filter(p=>S.ppf.p[p]&&D.p[p]).map(p=>D.p[p]);if(ps.length)ppf(D,ps,S.ppf.fin==='fosco',opt.azul&&!(self.KF&&S.ppf.fin==='fosco'));}
  if(cv.width!==D.w||cv.height!==D.h){cv.width=D.w;cv.height=D.h;}cv.getContext('2d').putImageData(D.img,0,0);}
 function acha(D,x,y,lista,vidros){const i=y*D.w+x;let m='',ms=1e18;const T=vidros?D.v:D.p;
  for(const p of lista){const q=T[p];if(!q||x<q.x0||x>q.x1||y<q.y0||y>q.y1)continue;let a=0,b=q.idx.length-1;while(a<=b){const c=(a+b)>>1;if(q.idx[c]===i){if(q.al[c]>.4&&q.idx.length<ms){m=p;ms=q.idx.length;}break;}if(q.idx[c]<i)a=c+1;else b=c-1;}}return m;}  // peça sobreposta: vale a menor (a lente da milha dentro do farol)

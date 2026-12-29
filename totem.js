@@ -3,7 +3,7 @@ const OCIOSO=90,AVISO=15,WA='5549991030674'; // segundos parado até perguntar; 
 const NOME={capo:['Capô','tampa do motor'],paralama:['Para-lamas','em volta da roda da frente'],pc:['Para-choque','onde mais bate pedra'],farol:['Faróis','evita amarelar'],lmilha:['Farol de milha','a lente do farol de milha'],espelho:['Retrovisores','capa dos espelhos'],portas:['Portas','a lateral toda'],lattras:['Lateral traseira','atrás das portas'],teto:['Teto','o teto inteiro'],colunas:['Colunas','ao lado do para-brisa'],quinas:['Quinas das portas','evita marca ao encostar na parede'],conchas:['Conchas das maçanetas','contra unha, chave e anel'],
  emblema:['Emblema','da grade'],grade:['Friso da grade','a barra cromada'],protecao:['Proteção inferior','peça prata embaixo'],frisos:['Frisos dos vidros','contorno cromado'],macanetas:['Maçanetas','as peças cromadas'],rack:['Rack do teto','as barras prata'],estribo:['Estribo','a barra lateral'],saida:['Aplique lateral','peça do para-lama']};
 const INT_OFF=true;// PPF por dentro (interior) escondido por enquanto (Marcos, 21/12/2026)
-const ENV_OFF=true;// envelopamento desligado por enquanto (Marcos, 21/12/2026): mude para false para religar
+const ENV_OFF=!new URLSearchParams(location.search).get('env');// envelopamento desligado por enquanto (Marcos, 21/12/2026): mude para false para religar
 const KS=()=>Object.keys(SERV).filter(k=>!(ENV_OFF&&k==='env'));const SERV={pel:['Películas','Filme no vidro que barra o calor, protege da luz UV e dá privacidade.','Menos calor e mais privacidade'],ppf:['PPF','Película transparente sobre a pintura. Protege de pedrinha, risco e abrasão do dia a dia.','Protege a pintura de pedra e risco'],cd:['Chrome delete','Cobre as peças cromadas com película preta, por cima da peça original.','O cromado vira preto'],env:['Envelopamento','Película de cor por cima da pintura original, que fica preservada embaixo.','Troca a cor do carro']};
 const CDN={teto:['Friso do teto','o filete cromado do teto'],colunas:['Friso das colunas','o filete cromado das colunas']}; // no chrome delete, teto e colunas são só os frisos, não a pintura
 const TIPO=['Hatch e sedã','SUV','Picape'];
@@ -52,6 +52,11 @@ const interno=()=>{const id=C.id,I=INTERIOR[id],on=S.ppf.int,pk=S.ppf.p,nome='in
 const $=i=>document.getElementById(i),novo=()=>({pel:{on:false,dia:0,pb:0,teto:0,linha:'ceramica',lpb:''},ppf:{on:false,p:{},fin:'brilho',ff:0,fl:0,fm:0,int:{},fi:{}},cd:{on:false,p:{},fin:'brilho',roda:''},env:{on:false,p:{},fin:'brilho',hex:'',cor:''},car:{hex:'',cor:''}});
 let corAberta=false,C=null,V='',D=null,S=novo(),aba='pel',azul=true,cmp=false,pos=50,fila=0,pedido=0;
 const L=window.LISTA||[],DADOS=window.DADOS=window.DADOS||{};window.CARRO=o=>DADOS[o.id]=o;
+// link com só alguns carros (?c=a,b,c&k=1): a lista fica só com eles; ?env=1 liga o envelopamento; ?a=id:aba,id:aba abre cada carro numa aba
+const ABAS={};let SELMODE=false;const SEL=new Set();
+{const p=new URLSearchParams(location.search),AL={bydking:'byd2',byd:'byd2'},ids=(p.get('c')||'').toLowerCase().split(',').map(x=>AL[x]||x).filter(Boolean);
+(p.get('a')||'').split(',').forEach(x=>{const [i,b]=x.split(':');if(i&&b)ABAS[i.toLowerCase()]=b;});
+if(p.get('k')&&ids.length>1){const ok=L.filter(x=>ids.includes(x.id));if(ok.length>1){ok.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));L.splice(0,L.length,...ok);document.body.classList.add('multi');}}}
 
 /* ---- início: a luz passa e mostra o carro pronto ---- */
 let hi=0,ht=0,hr=0;
@@ -60,7 +65,7 @@ function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').in
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
  const q=($('busca')?$('busca').value:'').trim(),ac=q?acha(q):null,lst=ac?ac.l:L.filter(c=>tipo<0||c.porte===tipo);
  $('achou').textContent=ac&&!ac.l.length?'Nada parecido com "'+q+'". Tente outro nome.':ac&&!ac.ex?'Não achei "'+q+'" igual. Estes são os mais parecidos:':'';$('achou').hidden=!$('achou').textContent;
- $('garagem').innerHTML=lst.map(c=>`<button type="button" class="card" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
+ $('garagem').innerHTML=lst.map(c=>`<button type="button" class="card${SEL.has(c.id)?' sel':''}" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 // busca por nome: acha pelo trecho; se não houver igual, mostra os mais parecidos (aceita erro de digitação)
 const nz=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
@@ -69,7 +74,7 @@ function acha(q){const t=nz(q).split(' ').filter(Boolean);if(!t.length)return nu
  const sc=L.map(c=>{const pal=nome(c).split(' ');return [c,t.reduce((a,x)=>a+pt(x,pal),0)/t.length];}).filter(x=>x[1]>=.5).sort((a,b)=>b[1]-a[1]).slice(0,6);return {l:sc.map(x=>x[0]),ex:false};}
 function escolhe(){endereco(RAIZ,1);pedido++;document.title=TITULO0;compara(false);['inicio','sim','fim'].forEach(i=>$(i).hidden=true);$('carros').hidden=false;$('carros').scrollTop=0;}
 // um carro por serviço: aparece original, a luz passa e fica pronto. Fotos feitas por ferramentas/fotos-capa.mjs. Dá para arrastar a luz com o dedo
-const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Fiat Toro','pintura exposta','áreas do PPF frontal'],['cd','Toyota Hilux','cromado de fábrica','cromados e rodas em preto, faróis fumê'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']].filter(c=>!(ENV_OFF&&c[0]==='env')),VC='29121156',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CENA=[['pel','Jeep Compass','vidro original','película 5%'],['ppf','Fiat Toro','pintura exposta','áreas do PPF frontal'],['cd','Toyota Hilux','cromado de fábrica','cromados e rodas em preto, faróis fumê'],['env','BMW 320i','branco de fábrica','envelopado em preto brilho']].filter(c=>!(ENV_OFF&&c[0]==='env')),VC='29121313',CALMO=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const cena=(k,f)=>`img/c-${k}-${f}.webp?${VC}`;
 let hm=false,hx=0;
 function luz(e){const p=$('palco');p.style.setProperty('--c',(112-e*124)+'%');$('fio').style.opacity=e>0&&e<1?1:0;const c=CENA[hi%CENA.length],d=e>.5;$('leg').firstChild.textContent=d?'Depois':'Antes';$('leg').lastChild.textContent=c[1]+', '+c[d?3:2];}
@@ -83,7 +88,7 @@ function proxima(){hi++;heroi();}
 function inicio(){endereco(RAIZ,1);gira.hidden=true;document.title=TITULO0;if($('busca'))$('busca').value='';corAberta=false;S=novo();C=null;D=null;pedido++;V='';aba='pel';azul=true;compara(false);zoom(1);tipo=-1;garagem();['sim','carros','fim','ocioso','cheia'].forEach(i=>$(i).hidden=true);$('inicio').hidden=false;clearInterval(co);heroi();}
 
 /* ---- abrir carro ---- */
-function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=29121156';s.onload=ok;s.onerror=no;document.head.append(s);});}
+function script(id){return DADOS[id]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='carros/'+id+'.js?v=29121313';s.onload=ok;s.onerror=no;document.head.append(s);});}
 const TITULO0=document.title;const RAIZ=location.pathname.replace(/[^\/]*$/,''),SLUG=c=>(c.marca+c.nome).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');function endereco(u,troca){try{if(/^https?:$/.test(location.protocol)&&location.pathname!==u)history[troca?'replaceState':'pushState'](null,'',u);}catch(e){}}
 async function carro(id){const eu=++pedido,c=L.find(x=>x.id===id);document.title=c.marca+' '+c.nome+' · Simulador MCar';if(!document.body.classList.contains('cli'))endereco(RAIZ+SLUG(c)+'/');$('inicio').hidden=$('carros').hidden=true;$('sim').hidden=false;$('sim').scrollTop=0;D=null;$('nome').textContent=c.marca+' '+c.nome;$('quadro').classList.remove('pronto');$('base').src=c.capa;$('painel').innerHTML='';
  try{await script(id);}catch(e){aviso('Não abriu. Volte e tente de novo.');return;}
@@ -95,7 +100,7 @@ async function vista(v){giraTxt(v);const eu=++pedido,X=C.vistas[v],Qd=$('quadro'
  if(!X.D){for(const c in DADOS)if(DADOS[c]!==C)for(const u in DADOS[c].vistas)delete DADOS[c].vistas[u].D; // só um carro na memória
   $('carga').style.setProperty('--p','4%');X.D=await MOTOR.abre(X,p=>{if(eu===pedido)$('carga').style.setProperty('--p',p*100+'%');});}
  if(eu!==pedido)return;D=X.D;pinta();}
-function pinta(){if(fila)return;fila=requestAnimationFrame(()=>{fila=0;if(!D)return;self.KC=C.id==='byd2'?1.7:0;self.KD=C.id==='byd2'?1.5:0;$('quadro').classList.toggle('car0',!!S.car.hex);if(S.car.hex)MOTOR.render(D,novo(),$('cv0'),{azul:false,car:{hex:S.car.hex,l:LCOR()}});MOTOR.render(D,S,$('cv'),{azul:azul&&aba==='ppf',car:S.car.hex?{hex:S.car.hex,l:LCOR()}:null});$('quadro').classList.add('pronto');});}
+function pinta(){if(fila)return;fila=requestAnimationFrame(()=>{fila=0;if(!D)return;self.KC=C.id==='byd2'?1.7:0;self.KF=/^(omoda|jaecoo)/.test(C.id)?1:0;self.KD=C.id==='byd2'?1.5:0;$('quadro').classList.toggle('car0',!!S.car.hex);if(S.car.hex)MOTOR.render(D,novo(),$('cv0'),{azul:false,car:{hex:S.car.hex,l:LCOR()}});MOTOR.render(D,S,$('cv'),{azul:azul&&aba==='ppf',car:S.car.hex?{hex:S.car.hex,l:LCOR()}:null});$('quadro').classList.add('pronto');});}
 
 /* ---- painel ---- */
 const nm=(p,k)=>(C.nomes&&C.nomes[p])||(k==='cd'&&CDN[p])||NOME[p]||[p,''];
@@ -146,10 +151,10 @@ function rola(){const P=$('painel');P.classList.toggle('rola',P.scrollHeight-P.s
 $('painel').addEventListener('scroll',rola,{passive:true});addEventListener('resize',rola);
 function tela(topo){if(!C)return;
  if(aba==='rod'&&!temRoda())aba=KS()[0];
- $('abas').innerHTML=KS().flatMap(k=>k==='cd'&&temRoda()?[k,'rod']:[k]).map(k=>{const n=k==='rod'?(S.cd.roda?1:0):conta(k);return `<button type="button" role="tab" data-aba="${k}" aria-selected="${aba===k}">${k==='rod'?'Rodas':SERV[k][0]}${n?`<em>${n}</em>`:''}</button>`;}).join('');
+ $('abas').innerHTML=KS().map(k=>{const n=k==='rod'?(S.cd.roda?1:0):conta(k);return `<button type="button" role="tab" data-aba="${k}" aria-selected="${aba===k}">${k==='rod'?'Rodas':SERV[k][0]}${n?`<em>${n}</em>`:''}</button>`;}).join('');
  const vs=Object.keys(C.vistas);$('vistas').innerHTML=vs.length>1?vs.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===V}">${C.vistas[v].nome}</button>`).join(''):'';
  const n=KS().reduce((a,k)=>a+conta(k),0);$('vai').disabled=!n;$('sim').classList.toggle('vazio',!n);{const v=valor().total;$('vai').innerHTML=n?'Pedir orçamento'+(v?`<small>Películas: ${brl(v)}</small>`:''):'Escolha um item';}$('limpa').style.visibility=n?'visible':'hidden';
- $('azul').hidden=!(aba==='ppf'&&S.ppf.on&&sel('ppf').length);$('azul').setAttribute('aria-pressed',azul);painel(topo);pinta();}
+ $('azul').hidden=!(aba==='ppf'&&S.ppf.on&&sel('ppf').length&&!(/^(omoda|jaecoo)/.test(C.id)&&S.ppf.fin==='fosco'));$('azul').setAttribute('aria-pressed',azul);painel(topo);pinta();}
 function liga(k,p,v){const s=S[k];s.p[p]=v;s.on=true;if(k==='env'&&!s.hex){s.cor=CORES[0][0];s.hex=CORES[0][1];}}
 $('painel').onclick=e=>{const b=e.target.closest('button,path[data-pi]');if(!b)return;const A=aba==='rod'?'cd':aba,s=S[A],d=b.dataset,q=C.serv[A]||[];
  if(d.vai){$('vai').click();return;}
@@ -189,13 +194,19 @@ $('servs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;aba=b.d
 $('busca').oninput=()=>garagem();{const B=$('busca'),fecha=()=>{if(document.activeElement===B)B.blur();};B.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();fecha();}});B.addEventListener('search',fecha);document.addEventListener('pointerdown',e=>{if(!e.target.closest||!e.target.closest('.busca'))fecha();},true);document.addEventListener('touchmove',e=>{if(document.activeElement===B&&!(e.target.closest&&e.target.closest('.busca')))fecha();},{passive:true});}$('buscaX').onclick=()=>{$('busca').value='';garagem();$('busca').focus();};
 $('tipos').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tipo=+b.dataset.t;garagem();}};
 function cheia(){const r=document.documentElement;if(!CEL()&&r.requestFullscreen&&!document.fullscreenElement)r.requestFullscreen().catch(()=>{});}
-$('garagem').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cheia();carro(b.dataset.c);};
+$('garagem').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const id=b.dataset.c;if(SELMODE){SEL.has(id)?SEL.delete(id):SEL.add(id);b.classList.toggle('sel',SEL.has(id));selAtual();return;}if(ABAS[id]&&KS().includes(ABAS[id]))aba=ABAS[id];cheia();carro(id);};
+// dono: escolhe vários carros e copia um link só com eles para mandar ao cliente
+function selAtual(){const n=SEL.size;$('selN').textContent=n?n+(n>1?' carros escolhidos':' carro escolhido'):'Toque nos carros que o cliente vai ver';$('selCopia').hidden=n<2;$('selBt').textContent=SELMODE?'Cancelar':'Escolher carros para o cliente';$('envia').classList.toggle('on',SELMODE);$('garagem').classList.toggle('selmodo',SELMODE);}
+$('selBt').onclick=()=>{SELMODE=!SELMODE;if(!SELMODE)SEL.clear();garagem();selAtual();};
+$('selCopia').onclick=async()=>{const ids=[...SEL];if(ids.length<2)return;const u=new URL(location.href);u.search='?c='+ids.map(encodeURIComponent).join(',')+'&k=1'+($('selEnv').checked?'&env=1':'');u.hash='';u.pathname=RAIZ;const url=u.href;try{if(navigator.share&&matchMedia('(pointer:coarse)').matches){await navigator.share({title:'Simulador MCar',url});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(url);aviso('Link com '+ids.length+' carros copiado');}catch(e){const t=document.createElement('textarea');t.value=url;document.body.appendChild(t);t.select();try{document.execCommand('copy');aviso('Link com '+ids.length+' carros copiado');}catch(x){aviso(url);}t.remove();}};
 let at;function aviso(t){const n=$('aviso');n.textContent=t;n.classList.add('on');clearTimeout(at);at=setTimeout(()=>n.classList.remove('on'),1900);}
 
 /* ---- foto: toque, comparar, zoom ---- */
 const Z={s:1,x:0,y:0},Q=$('quadro');
 function corta(){$('cv').style.clipPath=cmp?`inset(0 0 0 ${(pos/100*Q.clientWidth-Z.x)/Z.s}px)`:'none';$('corte').style.left=pos+'%';}
-function compara(v){cmp=v;pos=50;Q.classList.toggle('cmp',v);$('comparar').setAttribute('aria-pressed',v);corta();}
+function compara(v){cmp=v;pos=50;Q.classList.remove('orig');alterna();Q.classList.toggle('cmp',v);$('comparar').setAttribute('aria-pressed',v);corta();if(v)aviso('Arraste a barra para comparar o antes e o depois');}
+function alterna(){const o=Q.classList.contains('orig');$('alterna').setAttribute('aria-pressed',o);$('alterna').querySelector('span').textContent=o?'Ver com serviços':'Ver original';}
+$('alterna').addEventListener('pointerdown',e=>e.stopPropagation());$('alterna').onclick=()=>{Q.classList.toggle('orig');alterna();};
 $('comparar').onclick=()=>{if(!cmp&&!S.car.cor&&!KS().some(conta)){aviso('Escolha um item para comparar');return;}compara(!cmp);};
 function poe(){const w=Q.clientWidth,h=Q.clientHeight;Z.x=Math.min(0,Math.max(w-w*Z.s,Z.x));Z.y=Math.min(0,Math.max(h-h*Z.s,Z.y));$('lente').style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;$('menos').disabled=Z.s<=1;$('mais').disabled=Z.s>=4;Q.classList.toggle('perto',Z.s>1);corta();}
 function zoom(n,x,y){n=Math.max(1,Math.min(4,n));x=x??Q.clientWidth/2;y=y??Q.clientHeight/2;const k=n/Z.s;Z.x=x-(x-Z.x)*k;Z.y=y-(y-Z.y)*k;Z.s=n;poe();}
@@ -236,7 +247,7 @@ setInterval(()=>{if(CEL()||!$('inicio').hidden||!$('ocioso').hidden)return;if(Da
 $('fico').onclick=()=>{clearInterval(co);$('ocioso').hidden=true;viva();};
 addEventListener('contextmenu',e=>e.preventDefault());['gesturestart','dblclick'].forEach(t=>addEventListener(t,e=>e.preventDefault()));addEventListener('resize',()=>{if(Q.clientWidth!==larg){larg=Q.clientWidth;zoom(1);}});let larg=0;
 /* no celular, limpar e pedir orçamento ficam pequenos no canto de cima da foto, para sobrar tela */
-const rodape=document.querySelector('#sim footer'),lado=rodape.parentNode,acoes=document.createElement('div'),poeRodape=()=>{acoes.className='acoes';const barra=$('barra');if(CEL()){if(acoes.parentNode!==Q.parentNode)Q.after(acoes);[rodape,$('grande')].forEach(e=>{if(e.parentNode!==acoes)acoes.appendChild(e);});if(gira.parentNode!==Q)Q.appendChild(gira);if(barra.parentNode!==acoes)acoes.insertBefore(barra,acoes.firstChild);const az=$('azul');if(az.parentNode!==Q)Q.appendChild(az);}else{if(barra.parentNode===acoes||barra.parentNode===Q)Q.after(barra);if(rodape.parentNode!==lado)lado.appendChild(rodape);[$('grande'),gira].forEach(e=>{if(e.parentNode!==Q)Q.appendChild(e);});acoes.remove();const az=$('azul');if(az.parentNode!==barra)barra.insertBefore(az,barra.querySelector('.zoom'));}};
+const rodape=document.querySelector('#sim footer'),lado=rodape.parentNode,acoes=document.createElement('div'),poeRodape=()=>{acoes.className='acoes';const barra=$('barra');if(CEL()){if(acoes.parentNode!==Q.parentNode)Q.after(acoes);[rodape].forEach(e=>{if(e.parentNode!==acoes)acoes.appendChild(e);});[$('grande'),gira].forEach(e=>{if(e.parentNode!==Q)Q.appendChild(e);});if(barra.parentNode!==acoes)acoes.insertBefore(barra,acoes.firstChild);const az=$('azul');if(az.parentNode!==barra)barra.insertBefore(az,barra.querySelector('.zoom'));}else{if(barra.parentNode===acoes||barra.parentNode===Q)Q.after(barra);if(rodape.parentNode!==lado)lado.appendChild(rodape);[$('grande'),gira].forEach(e=>{if(e.parentNode!==Q)Q.appendChild(e);});acoes.remove();const az=$('azul');if(az.parentNode!==barra)barra.insertBefore(az,barra.querySelector('.zoom'));}};
 rodape.addEventListener('pointerdown',e=>e.stopPropagation());$('barra').addEventListener('pointerdown',e=>e.stopPropagation());addEventListener('resize',poeRodape);poeRodape();
 /* tela grande: foto parada do projeto (no celular em pé ela abre deitada); tocar mostra o original */
 let tgAntes=false;
@@ -252,3 +263,4 @@ const CASA=!/^https?:$/.test(location.protocol)||/(^|\.)(mvsassessoriadigital\.g
 if(CASA)setTimeout(()=>{$('abre').classList.add('sai');setTimeout(()=>$('abre').remove(),500);},1300);
 else{document.querySelector('.mk').classList.add('forte');$('abre').innerHTML='<img src="img/logo-mcar.png" alt="MCar"><b>Este simulador é da MCar</b><p>Esta é uma cópia não autorizada. Fale com a MCar Detalhamento Automotivo, em Lages/SC: (49) 99103-0674.</p>';}
 })();
+{const a=document.querySelector('.acoes');if(a&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty('--ah',a.offsetHeight+'px')).observe(a);}
