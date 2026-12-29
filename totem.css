@@ -399,3 +399,11 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
  .acoes>.barra #azul{padding:0 10px;font-size:13px;gap:6px}
  .acoes>.barra #azul i{width:10px;height:10px}
 }
+
+/* alvos de toque de pelo menos 44 px (celular em pé) */
+@media (orientation:portrait) and (max-width:700px){
+ .acoes>.barra .seg{padding:0}
+ .acoes>.barra .seg button{height:44px;min-height:44px}
+ #sim .quadro>.grande{width:44px;height:44px;min-width:44px}
+ .alterna{height:44px}
+}
