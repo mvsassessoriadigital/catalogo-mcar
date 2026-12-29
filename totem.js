@@ -63,7 +63,7 @@ let hi=0,ht=0,hr=0;
 let tipo=-1;
 function garagem(){const ts=[...new Set(L.map(c=>c.porte))].sort();$('servs').innerHTML=KS().map(k=>`<button type="button" class="srv" data-s="${k}"><i class="pr"></i><span><b>${SERV[k][0]}</b><small>${SERV[k][2]}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('');
  $('tipos').innerHTML=[-1,...ts].map(p=>`<button type="button" data-t="${p}" aria-pressed="${p===tipo}">${p<0?'Todos':TIPO[p]}</button>`).join('');
- const q=($('busca')?$('busca').value:'').trim(),ac=q?acha(q):null,lst=ac?ac.l:L.filter(c=>tipo<0||c.porte===tipo);
+ const q=($('busca')?$('busca').value:'').trim(),ac=q?acha(q):null,lst=ac?ac.l:L.filter(c=>tipo<0||c.porte===tipo).sort((x,y)=>(/^(omoda|jaecoo)/.test(y.id)?1:0)-(/^(omoda|jaecoo)/.test(x.id)?1:0));
  $('achou').textContent=ac&&!ac.l.length?'Nada parecido com "'+q+'". Tente outro nome.':ac&&!ac.ex?'Não achei "'+q+'" igual. Estes são os mais parecidos:':'';$('achou').hidden=!$('achou').textContent;
  $('garagem').innerHTML=lst.map(c=>`<button type="button" class="card${SEL.has(c.id)?' sel':''}" data-c="${c.id}"><img src="${c.capa}" alt=""><span><small>${TIPO[c.porte]}</small><b>${c.marca} ${c.nome}</b></span></button>`).join('');}
 // busca por nome: acha pelo trecho; se não houver igual, mostra os mais parecidos (aceita erro de digitação)
