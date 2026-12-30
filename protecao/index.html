@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 <header><div class="logo"><b>M</b>CAR</div><div style="color:var(--mut);font-size:12px">Simulador de proteção</div></header>
 <h1>Veja a diferença na prática</h1>
 <p class="sub">Dois lados do mesmo carro: um sem proteção, outro com. Brinque e compare.</p>
-<div class="abas"><button id="aV" class="on">Vitrificação da pintura</button><button id="aL" style="display:none">Lava-jato na porta</button><button id="aG">Vitrificação dos vidros</button><button id="aP">PPF</button></div>
+<div class="abas"><button id="aV" class="on">Vitrificação da pintura</button><button id="aL">Lava-jato na porta</button><button id="aG">Vitrificação dos vidros</button><button id="aP">PPF</button></div>
 
 <!-- ============ PINTURA ============ -->
 <section id="sV">
@@ -58,14 +58,16 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 </section>
 
 <section id="sL" class="oculto">
-  <div class="palco"><canvas id="cv" width="960" height="540"></canvas>
+  <div class="palco"><video id="vl" src="media/porta-lavajato.mp4" poster="media/porta-lavajato.jpg" playsinline preload="auto" style="display:block;width:100%;height:auto"></video><canvas id="cv" width="960" height="540" style="display:none"></canvas>
+    <button id="jatoB" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:rgba(31,111,229,.92);color:#fff;font:800 18px system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)">💦 Toque para ligar o lava-jato</button>
     <span class="rotulo e">Sem vitrificação</span><span class="rotulo d">Com vitrificação</span>
-    <div class="dica">Segure o dedo na porta para ligar o lava-jato</div></div>
+    <div class="dica">Segure o dedo na porta para jogar água; solte para parar</div></div>
   <div class="ctl">
-    <button id="bSec">Deixar secar</button>
-    <button id="bLimL">↺ Resetar tudo</button>
+    <button id="lJato" class="pri">💦 Ligar o lava-jato</button>
+    <button id="lRec">Recomeçar</button>
+    <button id="bSec" style="display:none"></button><button id="bLimL" style="display:none"></button>
   </div>
-  <div class="res" id="rL">Segure o dedo em cada lado da porta e veja como a água se comporta.</div>
+  <div class="res" id="rL">Ligue o lava-jato e compare os dois lados da porta.</div>
 </section>
 
 <!-- ============ VIDROS ============ -->
@@ -403,10 +405,10 @@ let tAnt=0,acc=0;
 function loop(t){
   const dt=Math.min((t-tAnt)||16,250);tAnt=t;acc+=dt;let n=0;
   while(acc>=16.7&&n<14){
-    if(abaAtual==='l')stepV();else if(abaAtual==='v'||abaAtual==='g'){}else stepP(1);
+    if(false)stepV();else if(abaAtual==='v'||abaAtual==='g'){}else stepP(1);
     acc-=16.7;n++}
   if(n===14)acc=0;
-  if(abaAtual==='l')desenhaV();else if(abaAtual==='v'||abaAtual==='g'){}else desenhaP();
+  if(false)desenhaV();else if(abaAtual==='v'||abaAtual==='g'){}else desenhaP();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -417,6 +419,7 @@ const rs=$('resto');for(let i=0;i<16;i++){const d=document.createElement('i'),w=
 $('bSom').onclick=()=>{vd.muted=!vd.muted;$('bSom').textContent=vd.muted?'🔇 Som: desligado':'🔊 Som: ligado'};
 $('bLimV').onclick=()=>{vd.pause();vd.currentTime=0;bd.style.display='';r.textContent='Toque no balde e veja o que acontece de cada lado do capô.'};})();
 
+(function(){const v=$('vl'),n=$('jatoB'),r=$('rL');function t(){n.style.display='none';v.currentTime=0;v.play();r.textContent='Olhe os dois lados da porta...'}n.onclick=t;$('lJato').onclick=t;$('lRec').onclick=()=>{v.pause();v.currentTime=0;n.style.display='';r.textContent='Ligue o lava-jato e compare os dois lados da porta.'};v.addEventListener('pointerdown',()=>{n.style.display='none';v.play()});v.addEventListener('pointerup',()=>v.pause());v.addEventListener('pointercancel',()=>v.pause());v.addEventListener('contextmenu',e=>e.preventDefault());v.addEventListener('timeupdate',()=>{if(v.currentTime>4)r.innerHTML='<b class="v">Com vitrificação:</b> a água vira gotinhas e sai rápido da pintura.<br><b class="r">Sem vitrificação:</b> a água fica espalhada, grudada na porta.'})})();
 (function(){const v=$('vg'),n=$('nuvem'),r=$('rG');function t(){n.style.display='none';v.currentTime=0;v.play();r.textContent='Olhe os dois lados do para-brisa...'}n.onclick=t;$('gChu').onclick=t;v.addEventListener('pointerdown',()=>{n.style.display='none';v.play()});v.addEventListener('pointerup',()=>v.pause());v.addEventListener('pointercancel',()=>v.pause());v.addEventListener('contextmenu',e=>e.preventDefault());v.addEventListener('timeupdate',()=>{if(v.currentTime>4)r.innerHTML='<b class="v">Vidro vitrificado:</b> a água vira gotinhas que escorrem rápido e a visão fica limpa.<br><b class="r">Vidro sem vitrificação:</b> a água espalha, gruda e embaça a visão.'});$('gSom').onclick=()=>{v.muted=!v.muted;$('gSom').textContent=v.muted?'🔇 Som: desligado':'🔊 Som: ligado'};$('gLim').onclick=()=>{v.pause();v.currentTime=0;n.style.display='';r.textContent='Toque em "Simular chuva" e compare os dois lados do para-brisa.'};})();
 window.__t={jogarLama,aba};
 })();
