@@ -45,7 +45,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 
 <!-- ============ PINTURA ============ -->
 <section id="sV">
-  <div class="palco" id="pV" style="cursor:pointer"><video id="vd" src="media/lama-capo.mp4" poster="media/lama-capo.jpg" playsinline preload="auto" style="display:block;width:100%;height:auto"></video>
+  <div class="palco" id="pV" style="cursor:pointer"><video id="vd" src="media/lama-capo.mp4?v=2" poster="media/lama-capo.jpg?v=2" playsinline preload="auto" style="display:block;width:100%;height:auto"></video>
     <span class="rotulo e">Sem vitrificação</span><span class="rotulo d">Com vitrificação</span>
     <button id="balde" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:rgba(31,111,229,.92);color:#fff;font:800 18px system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)">🪣 Toque para virar o balde de lama</button>
     <div id="resto" style="position:absolute;left:50%;right:0;top:0;bottom:0;pointer-events:none;opacity:0;transition:opacity 1.5s"></div><div class="dica" id="dV">Simulação: metade com vitrificação, metade sem</div></div>
@@ -413,7 +413,7 @@ requestAnimationFrame(loop);
 /* ----- vídeo real da lama ----- */
 (function(){const vd=$('vd'),bd=$('balde'),r=$('rV');function toca(){bd.style.display='none';vd.currentTime=0;vd.play();r.textContent='Olhe os dois lados do capô...'}
 bd.onclick=toca;$('bLama').onclick=toca;$('pV').onclick=e=>{if(e.target===vd&&vd.paused&&vd.currentTime===0)toca()};
-const rs=$('resto');for(let i=0;i<16;i++){const d=document.createElement('i'),w=rnd(5,13);d.style.cssText='position:absolute;border-radius:50%;left:'+rnd(8,92)+'%;top:'+rnd(22,92)+'%;width:'+w+'px;height:'+(w*rnd(.7,1.6))+'px;background:radial-gradient(circle,rgba(125,82,45,.75),rgba(125,82,45,.25) 60%,rgba(125,82,45,0))';rs.appendChild(d)}vd.addEventListener('timeupdate',()=>{rs.style.opacity=vd.currentTime>5.5?1:0;if(vd.currentTime>4.5)r.innerHTML='<b class="v">Com vitrificação:</b> quase toda a lama escorre; sobram só uns respingos, que saem fácil na lavagem.<br><b class="r">Sem vitrificação:</b> a lama acumula e vira uma película de sujeira.'});
+const rs=$('resto');for(let i=0;i<16;i++){const d=document.createElement('i'),w=rnd(5,13);d.style.cssText='position:absolute;border-radius:50%;left:'+rnd(8,92)+'%;top:'+rnd(22,92)+'%;width:'+w+'px;height:'+(w*rnd(.7,1.6))+'px;background:radial-gradient(circle,rgba(125,82,45,.75),rgba(125,82,45,.25) 60%,rgba(125,82,45,0))';rs.appendChild(d)}vd.addEventListener('timeupdate',()=>{if(vd.currentTime>4.5)r.innerHTML='<b class="v">Com vitrificação:</b> quase toda a lama escorre; fica só um resíduo leve, que sai fácil na lavagem.<br><b class="r">Sem vitrificação:</b> a lama acumula e vira uma película de sujeira.'});
 $('bSom').onclick=()=>{vd.muted=!vd.muted;$('bSom').textContent=vd.muted?'🔇 Som: desligado':'🔊 Som: ligado'};
 $('bLimV').onclick=()=>{vd.pause();vd.currentTime=0;bd.style.display='';r.textContent='Toque no balde e veja o que acontece de cada lado do capô.'};})();
 
