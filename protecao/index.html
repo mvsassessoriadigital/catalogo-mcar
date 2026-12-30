@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 <header><div class="logo"><b>M</b>CAR</div><div style="color:var(--mut);font-size:12px">Simulador de proteção</div></header>
 <h1>Veja a diferença na prática</h1>
 <p class="sub">Dois lados do mesmo carro: um sem proteção, outro com. Brinque e compare.</p>
-<div class="abas"><button id="aV" class="on">Vitrificação da pintura</button><button id="aL">Lava-jato na porta</button><button id="aG">Vitrificação dos vidros</button><button id="aP">PPF</button></div>
+<div class="abas"><button id="aV" class="on">Vitrificação da pintura</button><button id="aL" style="display:none">Lava-jato na porta</button><button id="aG">Vitrificação dos vidros</button><button id="aP">PPF</button></div>
 
 <!-- ============ PINTURA ============ -->
 <section id="sV">
@@ -73,7 +73,7 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
   <div class="palco"><video id="vg" src="media/chuva-parabrisa.mp4?v=3" poster="media/chuva-parabrisa.jpg?v=3" playsinline preload="auto" style="display:block;width:100%;height:auto"></video><canvas id="cg" width="960" height="540" style="display:none"></canvas>
     <span class="rotulo e">Vidro sem vitrificação</span><span class="rotulo d">Vidro vitrificado</span>
     <button id="nuvem" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:rgba(31,111,229,.92);color:#fff;font:800 18px system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)">🌧 Toque para simular chuva</button>
-    <div class="dica">Simulação: metade do para-brisa vitrificada, metade não</div></div>
+    <div class="dica">Segure o dedo no vidro para chover; solte para parar</div></div>
   <div class="ctl">
     <button id="gChu" class="pri">🌧 Simular chuva</button>
     <button id="gSom">🔊 Som: ligado</button>
@@ -359,13 +359,13 @@ let ant=null;
 function risca(p,q){
   const x=((p%HW)+HW)%HW;
   if(curado){lD.clearRect(0,0,HW,H);heal=0;curado=false}
-  if(ant&&Math.abs(ant[0]-x)<HW*.5){if(Math.random()<.6)fios(lE,ant[0],ant[1],x,q,2,.16,.5);if(Math.random()<.22)fios(lD,ant[0],ant[1],x,q,1,.06,.16)}ant=[x,q];temE=true;
+  if(ant&&Math.abs(ant[0]-x)<HW*.5){if(Math.random()<.6)fios(lE,ant[0],ant[1],x,q,2,.16,.5);if(Math.random()<.55)fios(lD,ant[0],ant[1],x,q,2,.12,.4)}ant=[x,q];temE=true;
   temD=true;
   dedo=[p,q];
 }
 cp.addEventListener('pointerdown',e=>{ant=null;riscando=true;cp.setPointerCapture(e.pointerId);const[p,q]=pos(e,cp);risca(p,q)});
 cp.addEventListener('pointermove',e=>{if(!riscando)return;const[p,q]=pos(e,cp);risca(p,q)});
-function solta(){riscando=false;dedo=null;ant=null;if(temE&&!aquecendo)$('rP').innerHTML='Os dois lados foram esfregados igual. <b class="v">Com PPF</b> riscou bem menos. Agora toque em <b>Ligar calor</b>.'}
+function solta(){riscando=false;dedo=null;ant=null;if(temE&&!aquecendo)$('rP').innerHTML='Os dois lados foram esfregados igual. <b class="v">Com PPF</b> o risco fica só na película. Agora toque em <b>Ligar calor</b>.'}
 cp.addEventListener('pointerup',solta);cp.addEventListener('pointercancel',solta);
 const bReg=$('bReg');
 function liga(e){e.preventDefault();if(!temE){$('rP').textContent='Primeiro esfregue a peça com o dedo.';return}aquecendo=true;bReg.classList.add('sel');$('rP').textContent='Aquecendo...';$('bCalor').textContent='🔥 Aquecendo...'}
@@ -417,7 +417,7 @@ const rs=$('resto');for(let i=0;i<16;i++){const d=document.createElement('i'),w=
 $('bSom').onclick=()=>{vd.muted=!vd.muted;$('bSom').textContent=vd.muted?'🔇 Som: desligado':'🔊 Som: ligado'};
 $('bLimV').onclick=()=>{vd.pause();vd.currentTime=0;bd.style.display='';r.textContent='Toque no balde e veja o que acontece de cada lado do capô.'};})();
 
-(function(){const v=$('vg'),n=$('nuvem'),r=$('rG');function t(){n.style.display='none';v.currentTime=0;v.play();r.textContent='Olhe os dois lados do para-brisa...'}n.onclick=t;$('gChu').onclick=t;v.addEventListener('timeupdate',()=>{if(v.currentTime>4)r.innerHTML='<b class="v">Vidro vitrificado:</b> a água vira gotinhas que escorrem rápido e a visão fica limpa.<br><b class="r">Vidro sem vitrificação:</b> a água espalha, gruda e embaça a visão.'});$('gSom').onclick=()=>{v.muted=!v.muted;$('gSom').textContent=v.muted?'🔇 Som: desligado':'🔊 Som: ligado'};$('gLim').onclick=()=>{v.pause();v.currentTime=0;n.style.display='';r.textContent='Toque em "Simular chuva" e compare os dois lados do para-brisa.'};})();
+(function(){const v=$('vg'),n=$('nuvem'),r=$('rG');function t(){n.style.display='none';v.currentTime=0;v.play();r.textContent='Olhe os dois lados do para-brisa...'}n.onclick=t;$('gChu').onclick=t;v.addEventListener('pointerdown',()=>{n.style.display='none';v.play()});v.addEventListener('pointerup',()=>v.pause());v.addEventListener('pointercancel',()=>v.pause());v.addEventListener('contextmenu',e=>e.preventDefault());v.addEventListener('timeupdate',()=>{if(v.currentTime>4)r.innerHTML='<b class="v">Vidro vitrificado:</b> a água vira gotinhas que escorrem rápido e a visão fica limpa.<br><b class="r">Vidro sem vitrificação:</b> a água espalha, gruda e embaça a visão.'});$('gSom').onclick=()=>{v.muted=!v.muted;$('gSom').textContent=v.muted?'🔇 Som: desligado':'🔊 Som: ligado'};$('gLim').onclick=()=>{v.pause();v.currentTime=0;n.style.display='';r.textContent='Toque em "Simular chuva" e compare os dois lados do para-brisa.'};})();
 window.__t={jogarLama,aba};
 })();
 </script>
