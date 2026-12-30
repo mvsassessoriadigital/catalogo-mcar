@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Prova de proteção · MCar</title>
+<style>
+:root{--bg:#05070a;--card:#0d1117;--line:#1c2430;--azul:#1f6fe5;--txt:#e9eef5;--mut:#8b97a8;--ok:#27c37a;--ruim:#ff6b5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:1040px;margin:0 auto;padding:14px 14px 30px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.logo{font-weight:900;font-style:italic;font-size:26px;letter-spacing:.5px}
+.logo b{background:var(--azul);color:#fff;padding:0 8px;border-radius:4px;margin-right:2px}
+h1{font-size:clamp(22px,5vw,34px);margin:6px 0 4px;text-transform:uppercase;font-style:italic;font-weight:900;letter-spacing:.3px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px;line-height:1.4}
+.abas{display:flex;gap:8px;margin-bottom:12px}
+.abas button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--mut);font:800 15px system-ui;text-transform:uppercase;font-style:italic;border-radius:10px;cursor:pointer;padding:0 6px}
+.abas button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.palco{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000;touch-action:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.rotulo{position:absolute;top:10px;padding:6px 12px;border-radius:999px;font:800 12px system-ui;letter-spacing:.5px;text-transform:uppercase;pointer-events:none;backdrop-filter:blur(6px)}
+.rotulo.e{left:10px;background:rgba(255,107,94,.30);color:#ffd0cb;border:1px solid rgba(255,107,94,.6)}
+.rotulo.d{right:10px;background:rgba(39,195,122,.28);color:#c3f7de;border:1px solid rgba(39,195,122,.6)}
+.dica{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;color:rgba(255,255,255,.75);pointer-events:none;text-shadow:0 1px 3px #000}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.ctl button{flex:1 1 140px;min-height:50px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:700 15px system-ui;cursor:pointer;padding:0 12px}
+.ctl button.pri{background:var(--azul);border-color:var(--azul);color:#fff}
+.ctl button.sel{outline:2px solid var(--azul)}
+.ctl button:active{transform:scale(.98)}
+.res{min-height:62px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.45}
+.res b.v{color:var(--ok)}.res b.r{color:var(--ruim)}
+.nota{color:var(--mut);font-size:12px;margin-top:10px;text-align:center}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo"><b>M</b>CAR</div><div style="color:var(--mut);font-size:12px">Simulador de proteção</div></header>
+<h1>Veja a diferença na prática</h1>
+<p class="sub">Dois lados do mesmo carro: um sem proteção, outro com. Brinque e compare.</p>
+<div class="abas"><button id="aV" class="on">Vitrificação da pintura</button><button id="aG">Vitrificação dos vidros</button><button id="aP">PPF</button></div>
+
+<!-- ============ PINTURA ============ -->
+<section id="sV">
+  <div class="palco" id="pV" style="cursor:pointer"><video id="vd" src="media/lama-capo.mp4" poster="media/lama-capo.jpg" playsinline preload="auto" style="display:block;width:100%;height:auto"></video><canvas id="cv" width="960" height="540" style="display:none"></canvas>
+    <span class="rotulo e">Sem vitrificação</span><span class="rotulo d">Com vitrificação</span>
+    <button id="balde" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:rgba(31,111,229,.92);color:#fff;font:800 18px system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)">🪣 Toque para virar o balde de lama</button>
+    <div class="dica" id="dV">Simulação: metade com vitrificação, metade sem</div></div>
+  <div class="ctl">
+    <button id="bLama" class="pri">🪣 Jogar lama</button>
+    <button id="bSom">🔊 Som: ligado</button>
+    <button id="bLimV">Recomeçar</button>
+  </div>
+  <div class="res" id="rV">Toque no balde e veja o que acontece de cada lado do capô.</div>
+</section>
+
+<!-- ============ VIDROS ============ -->
+<section id="sG" class="oculto">
+  <div class="palco"><video id="vg" src="media/chuva-parabrisa.mp4" poster="media/chuva-parabrisa.jpg" playsinline preload="auto" style="display:block;width:100%;height:auto"></video><canvas id="cg" width="960" height="540" style="display:none"></canvas>
+    <span class="rotulo e" style="background:rgba(39,195,122,.28);color:#c3f7de;border-color:rgba(39,195,122,.6)">Vidro vitrificado</span><span class="rotulo d" style="background:rgba(255,107,94,.30);color:#ffd0cb;border-color:rgba(255,107,94,.6)">Vidro sem vitrificação</span>
+    <button id="nuvem" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:64px;padding:0 26px;border-radius:999px;border:2px solid #fff;background:rgba(31,111,229,.92);color:#fff;font:800 18px system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.5)">🌧 Toque para simular chuva</button>
+    <div class="dica">Simulação: metade do para-brisa vitrificada, metade não</div></div>
+  <div class="ctl">
+    <button id="gChu" class="pri">🌧 Simular chuva</button>
+    <button id="gSom">🔊 Som: ligado</button>
+    <button id="gLim">Recomeçar</button>
+  </div>
+  <div class="res" id="rG">Toque em "Simular chuva" e compare os dois lados do para-brisa.</div>
+</section>
+
+<!-- ============ PPF ============ -->
+<section id="sP" class="oculto">
+  <div class="palco"><canvas id="cp" width="960" height="540"></canvas>
+    <span class="rotulo e">Sem PPF</span><span class="rotulo d">Com PPF</span>
+    <div class="dica">Passe a esponja com o dedo: o mesmo movimento vai para os dois lados</div>
+    <button id="bCalor" style="position:absolute;left:50%;bottom:34px;transform:translateX(-50%);min-height:52px;padding:0 22px;border-radius:999px;border:2px solid #ffb070;background:rgba(200,80,20,.92);color:#fff;font:800 16px system-ui;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.6)">🔥 Ligar calor</button></div>
+  <div class="ctl">
+    <button id="bReg" class="pri" style="user-select:none;-webkit-user-select:none;touch-action:none">🔥 Ligar calor</button>
+    <button id="bLimP">↺ Resetar tudo</button>
+  </div>
+  <div class="res" id="rP">Esfregue a peça preta com o dedo, nos dois lados. Depois toque em Ligar calor.</div>
+</section>
+<div class="nota">Simulação ilustrativa para mostrar o efeito de cada proteção. O resultado real depende do produto, da aplicação e dos cuidados.</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const W=960,H=540,HW=W/2;
+let abaAtual='v';
+
+function aba(n){document.querySelectorAll("video").forEach(v=>v.pause());
+  abaAtual=n;
+  ['v','g','p'].forEach(k=>{$('s'+k.toUpperCase()).classList.toggle('oculto',k!==n);$('a'+k.toUpperCase()).classList.toggle('on',k===n)});
+  if(history.replaceState)history.replaceState(null,'','?aba='+n);
+}
+$('aV').onclick=()=>aba('v');$('aG').onclick=()=>aba('g');$('aP').onclick=()=>aba('p');
+{const m=/aba=([vgp])/.exec(location.search);if(m)aba(m[1])}
+function pos(e,c){const r=c.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]}
+function lado(x){return x<HW?0:1}
+
+/* ---------- pintura (painel com reflexos) ---------- */
+function pintura(cor1,cor2,forteBrilho,claro){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,cor1);g.addColorStop(1,cor2);x.fillStyle=g;x.fillRect(0,0,W,H);
+  [[.05,.22,.10],[.32,.12,.06],[.62,.30,.13],[.86,.10,.05]].forEach(f=>{
+    const gx=x.createLinearGradient(W*f[0]-80,0,W*f[0]+W*f[1]+80,H*.9);
+    const cc=claro?'255,255,255':'255,255,255';
+    gx.addColorStop(0,'rgba('+cc+',0)');gx.addColorStop(.5,'rgba('+cc+','+(f[2]*forteBrilho)+')');gx.addColorStop(1,'rgba('+cc+',0)');
+    x.fillStyle=gx;x.beginPath();x.moveTo(W*f[0],0);x.lineTo(W*(f[0]+f[1]),0);x.lineTo(W*(f[0]+f[1])-H*.5,H);x.lineTo(W*f[0]-H*.5,H);x.closePath();x.fill();
+  });
+  const v=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.65);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,'+(claro?.22:.45)+')');x.fillStyle=v;x.fillRect(0,0,W,H);
+  return c;
+}
+
+/* =====================================================
+   VITRIFICAÇÃO DA PINTURA (capô branco, lama)
+   ===================================================== */
+const cv=$('cv'),X=cv.getContext('2d');
+const capo=pintura('#f1f3f5','#aab2bb',.9,true);
+const mudL=document.createElement('canvas');mudL.width=HW;mudL.height=H;const mL=mudL.getContext('2d');
+const trailR=document.createElement('canvas');trailR.width=HW;trailR.height=H;const tR=trailR.getContext('2d');
+let drops=[],specks=[],spots=[],blobs=[],drips=[],chovendo=0,secando=false,dryT=0,demoTimers=[],tempoLama=0;
+const COR_LAMA='rgba(168,96,30,';
+const spr=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(160,88,24,.8)');g.addColorStop(.72,'rgba(176,100,30,.72)');g.addColorStop(1,'rgba(176,100,30,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return c})();
+function mud(ctx,b,k){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.ang);ctx.drawImage(spr,-b.rx*k,-b.ry*k,b.rx*2*k,b.ry*2*k);ctx.restore()}
+
+function addDrop(x,y,side,r){drops.push({x,y,side,r:r||(side?rnd(2.2,5):rnd(3,6.5)),v:0,rolling:false,tint:0,ang:rnd(0,3.14),flat:rnd(.7,.95)})}
+
+function jogarLama(){
+  mL.clearRect(0,0,HW,H);tR.clearRect(0,0,HW,H);blobs=[];drips=[];specks=[];tempoLama=0;
+  // blobs de lama cobrindo o capô (mesmas posições nos dois lados)
+  for(let i=0;i<75;i++){
+    const g1=(rnd(-1,1)+rnd(-1,1)+rnd(-1,1))/3,g2=(rnd(-1,1)+rnd(-1,1)+rnd(-1,1))/3;const x=HW*.5+g1*HW*.42,y=H*.42+g2*H*.36;
+    blobs.push({x,y,y0:y,rx:rnd(26,60),ry:rnd(20,44),delay:rnd(14,50)+Math.abs(x-HW*.5)*.04,v:0,done:false,ang:rnd(-.5,.5)});
+  }
+  // lado esquerdo: filme de lama que fica
+  blobs.forEach(b=>mud(mL,b,1.5));
+  for(let i=0;i<9;i++){const b=blobs[(Math.random()*blobs.length)|0];drips.push({x:clamp(b.x+rnd(-20,20),10,HW-10),y:b.y+b.ry*.6,len:0,max:rnd(50,170),w:rnd(3,6)})}
+  for(let i=0;i<40;i++)specks.push({x:rnd(4,HW-4),y:rnd(4,H-4),r:rnd(1.2,3.2),side:0,fade:1,clean:false,a:rnd(.4,.8)});
+  msgV('lama');
+}
+
+function stepV(){
+  tempoLama++;
+  if(chovendo>0){chovendo--;for(let s=0;s<2;s++)for(let i=0;i<5;i++)addDrop(rnd(4,HW-4)+s*HW,rnd(4,H-4),s)}
+  if(secando){dryT+=1/110;if(dryT>=1){
+    drops.forEach(d=>{if(d.side===0&&d.r>1.5)spots.push({x:d.x,y:d.y,r:Math.min(d.r*.75,16),a:.55,ang:d.ang})});
+    drops=[];secando=false;dryT=0;msgV('seco');}}
+  // lama do lado protegido: escorre sozinha
+  tR.globalCompositeOperation='destination-out';tR.fillStyle='rgba(0,0,0,'+(chovendo>0?.05:.012)+')';tR.fillRect(0,0,HW,H);tR.globalCompositeOperation='source-over';
+  blobs.forEach(b=>{
+    if(b.done)return;
+    if(tempoLama<b.delay)return;
+    b.v=Math.min(b.v+.5,16);b.y+=b.v;
+    tR.strokeStyle=COR_LAMA+'.45)';tR.lineWidth=Math.max(1.5,b.rx*.08);tR.beginPath();tR.moveTo(b.x,b.y-b.v);tR.lineTo(b.x,b.y);tR.stroke();
+    if(b.y-b.ry>H)b.done=true;
+  });
+  // lama do lado sem proteção: pinga devagar
+  drips.forEach(d=>{if(d.len<d.max){d.len+=.25;mL.strokeStyle=COR_LAMA+'.7)';mL.lineWidth=d.w;mL.lineCap='round';mL.beginPath();mL.moveTo(d.x,d.y+d.len-.25);mL.lineTo(d.x,d.y+d.len);mL.stroke()}});
+  // gotas de água
+  for(let i=0;i<drops.length;i++){
+    const d=drops[i];if(!d||d.dead)continue;
+    if(d.side===1){
+      if(!d.rolling&&d.r>=6.4)d.rolling=true;
+      if(d.rolling){d.v=Math.min(d.v+.16+(d.r-6)*.02,9);d.y+=d.v;d.x+=rnd(-.35,.35);
+        for(const o of specks)if(o.side===1&&!o.clean&&Math.hypot(o.x-d.x,o.y-d.y)<d.r+16){o.clean=true;d.tint=Math.min(1,d.tint+.25)}}
+      for(let j=0;j<drops.length;j++){const o=drops[j];if(j===i||o.dead||o.side!==1)continue;
+        if(Math.hypot(o.x-d.x,o.y-d.y)<(d.r+o.r)*1.05&&(d.rolling||o.r<=d.r)){if(o.rolling&&!d.rolling)continue;
+          const r=Math.sqrt(d.r*d.r+o.r*o.r);d.x=(d.x*d.r+o.x*o.r)/(d.r+o.r);d.y=(d.y*d.r+o.y*o.r)/(d.r+o.r);d.r=r;d.tint=Math.max(d.tint,o.tint);o.dead=true}}
+    }else{
+      d.r+=(Math.min(d.r+.5,30)-d.r)*.03;
+      for(let j=0;j<drops.length;j++){const o=drops[j];if(j===i||o.dead||o.side!==0)continue;
+        if(Math.hypot(o.x-d.x,o.y-d.y)<(d.r+o.r)*1.05&&o.r<=d.r){const r=Math.sqrt(d.r*d.r+o.r*o.r);d.x=(d.x*d.r+o.x*o.r)/(d.r+o.r);d.y=(d.y*d.r+o.y*o.r)/(d.r+o.r);d.r=Math.min(r,34);o.dead=true}}
+    }
+  }
+  if(chovendo>0)specks.forEach(o=>{if(o.side===1&&!o.clean&&Math.random()<.01)o.clean=true});
+  specks.forEach(o=>{if(o.clean)o.fade-=.03});specks=specks.filter(o=>o.fade>0);
+  drops=drops.filter(d=>!d.dead&&d.y<H+30);
+}
+
+function bead(d,alpha){
+  const r=d.r,x=d.x,y=d.y;X.save();X.globalAlpha=alpha;
+  X.fillStyle='rgba(30,40,55,.28)';X.beginPath();X.ellipse(x+r*.18,y+r*.3,r*1.02,r*.95,0,0,7);X.fill();
+  const g=X.createRadialGradient(x-r*.25,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(.7,'rgba(160,195,230,.22)');g.addColorStop(1,'rgba(70,100,140,.45)');
+  X.fillStyle=g;X.beginPath();X.arc(x,y,r,0,7);X.fill();
+  if(d.tint>0){X.fillStyle='rgba(120,80,45,'+(.5*d.tint)+')';X.beginPath();X.arc(x,y,r*.9,0,7);X.fill()}
+  X.strokeStyle='rgba(60,85,120,.7)';X.lineWidth=1;X.beginPath();X.arc(x,y,r-.5,0,7);X.stroke();
+  X.fillStyle='rgba(255,255,255,1)';X.beginPath();X.ellipse(x-r*.35,y-r*.38,r*.24,r*.15,-.7,0,7);X.fill();
+  if(d.rolling){X.fillStyle='rgba(120,160,210,.18)';X.fillRect(x-r*.3,y-r*2.2-d.v*2,r*.6,r*2.2+d.v*2)}
+  X.restore();
+}
+function poca(d,alpha){
+  X.save();X.globalAlpha=alpha;X.translate(d.x,d.y);X.rotate(d.ang);
+  X.fillStyle='rgba(90,120,160,.20)';X.strokeStyle='rgba(60,90,130,.55)';X.lineWidth=1.2;
+  X.beginPath();X.ellipse(0,0,d.r*1.25,d.r*d.flat,0,0,7);X.fill();X.stroke();
+  X.fillStyle='rgba(255,255,255,.35)';X.beginPath();X.ellipse(-d.r*.2,-d.r*.2,d.r*.7,d.r*.3,0,0,7);X.fill();
+  X.restore();
+}
+function desenhaV(){
+  X.clearRect(0,0,W,H);X.drawImage(capo,0,0);
+  // sem vitrificação: levemente mais opaco; com: mais profundo e brilhante
+  X.fillStyle='rgba(150,150,140,.10)';X.fillRect(0,0,HW,H);
+  const g=X.createLinearGradient(HW,0,W,0);g.addColorStop(0,'rgba(255,255,255,.10)');g.addColorStop(1,'rgba(200,225,255,.12)');X.fillStyle=g;X.fillRect(HW,0,HW,H);
+  // lama
+  X.drawImage(mudL,0,0);
+  X.save();X.beginPath();X.rect(HW,0,HW,H);X.clip();X.translate(HW,0);
+  X.drawImage(trailR,0,0);
+  blobs.forEach(b=>{if(!b.done)mud(X,b,1.5)});
+  X.restore();
+  // manchas de água secas (só lado sem proteção)
+  spots.forEach(s=>{X.save();X.translate(s.x,s.y);X.rotate(s.ang);X.strokeStyle='rgba(255,255,255,'+s.a+')';X.fillStyle='rgba(255,255,255,'+(s.a*.35)+')';X.lineWidth=1.6;X.beginPath();X.ellipse(0,0,s.r,s.r*.7,0,0,7);X.fill();X.stroke();X.restore()});
+  // respingos finos que ficam
+  specks.forEach(o=>{X.fillStyle='rgba(120,80,45,'+(o.a*Math.max(0,o.fade))+')';X.beginPath();X.arc(o.x+(o.side?HW:0),o.y,o.r,0,7);X.fill()});
+  const fa=secando?1-dryT:1;drops.forEach(d=>{if(d.side===1)bead(d,fa);else poca(d,fa)});
+  X.fillStyle='rgba(20,20,20,.85)';X.fillRect(HW-1,0,2,H);
+}
+const resV=$('rV');
+function msgV(t){
+  if(t==='lama')resV.innerHTML='<b class="v">Com vitrificação:</b> a lama escorre sozinha, quase não fica nada.<br><b class="r">Sem vitrificação:</b> a lama gruda na pintura.';
+  else if(t==='agua')resV.innerHTML='<b class="v">Com vitrificação:</b> a água forma gotas e leva o resto da sujeira.<br><b class="r">Sem vitrificação:</b> a água espalha em poças e a lama continua ali.';
+  else if(t==='seco')resV.innerHTML='<b class="v">Com vitrificação:</b> secou limpo, sem marcas.<br><b class="r">Sem vitrificação:</b> ficaram manchas de água e a sujeira.';
+  else resV.textContent=t;
+}
+
+
+function limpaV(){demoTimers.forEach(clearTimeout);demoTimers=[];drops=[];specks=[];spots=[];blobs=[];drips=[];mL.clearRect(0,0,HW,H);tR.clearRect(0,0,HW,H);chovendo=0;secando=false;dryT=0;msgV('Toque em "Jogar lama" e veja o que acontece de cada lado do capô.')}
+
+let molhando=false;
+cv.addEventListener('pointerdown',e=>{molhando=true;cv.setPointerCapture(e.pointerId);jato(e)});
+cv.addEventListener('pointermove',e=>{if(molhando)jato(e)});
+cv.addEventListener('pointerup',()=>{molhando=false;setTimeout(()=>msgV('agua'),1500)});
+function jato(e){const[p,q]=pos(e,cv);for(let i=0;i<6;i++){const x=clamp(p+rnd(-26,26),3,W-3),y=clamp(q+rnd(-26,26),3,H-3);addDrop(x,y,lado(x))}}
+
+/* =====================================================
+   VIDROS (estrada com chuva, vista de dentro)
+   ===================================================== */
+const cg=$('cg'),G=cg.getContext('2d');
+function cena(){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const sk=x.createLinearGradient(0,0,0,H*.55);sk.addColorStop(0,'#52b9d1');sk.addColorStop(.35,'#d6eef2');sk.addColorStop(1,'#f3f6f5');x.fillStyle=sk;x.fillRect(0,0,W,H);
+  [[.0,.42,'#2f5a38'],[.18,.36,'#3d7040'],[.45,.40,'#4b8244'],[.7,.34,'#356337']].forEach(a=>{
+    x.fillStyle=a[2];x.beginPath();x.moveTo(W*a[0]-60,H*.62);
+    for(let i=0;i<=8;i++){x.lineTo(W*a[0]-60+i*140,H*(a[1]+.04*Math.sin(i*1.7+a[0]*9)))}
+    x.lineTo(W*a[0]+1100,H*.7);x.lineTo(W*a[0]-60,H*.7);x.fill();
+  });
+  for(let i=0;i<60;i++){x.fillStyle='rgba(40,90,45,'+rnd(.2,.5)+')';x.beginPath();x.ellipse(rnd(0,W),rnd(H*.36,H*.62),rnd(8,26),rnd(18,50),0,0,7);x.fill()}
+  const gr=x.createLinearGradient(0,H*.6,0,H);gr.addColorStop(0,'#8a9094');gr.addColorStop(1,'#4b5055');x.fillStyle=gr;x.fillRect(0,H*.62,W,H*.38);
+  x.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<5;i++){x.beginPath();x.moveTo(W*.5-6+i*0,H*.62);x.lineTo(W*.5-60-i*70,H);x.lineTo(W*.5-30-i*70,H);x.lineTo(W*.5+4,H*.62);x.fill()}
+  x.fillStyle='#e9e9e9';x.fillRect(W*.62,H*.45,90,34);x.fillStyle='#d63b3b';x.beginPath();x.arc(W*.62+16,H*.45+17,9,0,7);x.fill();
+  x.fillStyle='#2a6fb8';x.fillRect(W*.62+34,H*.45+9,48,16);
+  return c;
+}
+const cenaN=cena();
+const cenaB=(()=>{const s=document.createElement('canvas');s.width=W/14;s.height=H/14;const a=s.getContext('2d');a.imageSmoothingEnabled=true;a.drawImage(cenaN,0,0,s.width,s.height);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.drawImage(s,0,0,W,H);return c})();
+let gotas=[],chuvaG=0,vel=80,estrias=[];
+function dentro(){ // moldura de dentro do carro
+  const c=G;c.fillStyle='#14161a';c.fillRect(0,0,W,22);c.fillRect(0,H-70,W,70);
+  c.fillStyle='#22262c';c.fillRect(0,H-70,W,6);
+}
+function stepG(){
+  if(chuvaG>0){chuvaG--;
+    for(let i=0;i<3;i++){const x=HW+rnd(0,HW);gotas.push({x,y:rnd(24,H-74),r:rnd(2.4,6.5),side:0,t:0,flat:rnd(.75,1)});}
+    const v=vel/80;
+    for(let i=0;i<4;i++){const x=rnd(0,HW);estrias.push({x:x,y:rnd(40,H-90),vx:rnd(1.6,3)*v,vy:-rnd(3.5,7)*v,life:rnd(14,26),max:26,len:rnd(10,22)});}
+  }
+  gotas.forEach(g=>{g.t++;if(g.r>7.5&&g.t>40){g.y+=.15+(g.r-7)*.05}});
+  if(gotas.length>520)gotas.splice(0,gotas.length-520);
+  // gotas do lado esquerdo se unem devagar
+  for(let i=0;i<gotas.length;i+=2){const a=gotas[i];if(a.dead)continue;for(let j=i+1;j<Math.min(gotas.length,i+18);j++){const b=gotas[j];if(b.dead)continue;if(Math.hypot(a.x-b.x,a.y-b.y)<(a.r+b.r)*.8){a.r=Math.min(Math.sqrt(a.r*a.r+b.r*b.r),11);b.dead=true}}}
+  gotas=gotas.filter(g=>!g.dead&&g.y<H-70);
+  estrias.forEach(e=>{e.x+=e.vx;e.y+=e.vy;e.life--});
+  estrias=estrias.filter(e=>e.life>0&&e.y>24);
+}
+function desenhaG(){
+  G.clearRect(0,0,W,H);
+  G.drawImage(cenaN,0,0);
+  // lado esquerdo: chuva grudada embaça e distorce
+  const mol=clamp(gotas.length/240,0,1);
+  G.save();G.beginPath();G.rect(HW,0,HW,H);G.clip();
+  G.globalAlpha=.15+.75*mol;G.drawImage(cenaB,0,0);G.globalAlpha=1;
+  gotas.forEach(g=>{
+    G.save();G.translate(g.x,g.y);
+    G.fillStyle='rgba(255,255,255,.22)';G.strokeStyle='rgba(255,255,255,.55)';G.lineWidth=1;
+    G.beginPath();G.ellipse(0,0,g.r*1.2,g.r*g.flat,0,0,7);G.fill();G.stroke();
+    G.fillStyle='rgba(20,40,60,.25)';G.beginPath();G.ellipse(0,g.r*.4,g.r*.9,g.r*.45,0,0,7);G.fill();
+    G.fillStyle='rgba(255,255,255,.8)';G.beginPath();G.ellipse(-g.r*.3,-g.r*.3,g.r*.28,g.r*.16,-.6,0,7);G.fill();
+    G.restore()});
+  G.restore();
+  // lado direito: gotas minúsculas varridas pelo vento em estrias
+  G.save();G.beginPath();G.rect(0,0,HW,H);G.clip();
+  estrias.forEach(e=>{const a=Math.min(1,e.life/e.max)*.75;
+    G.strokeStyle='rgba(255,255,255,'+a+')';G.lineWidth=1.6;G.lineCap='round';
+    G.beginPath();G.moveTo(e.x,e.y);G.lineTo(e.x-e.vx*e.len/3,e.y-e.vy*e.len/3);G.stroke();
+    G.fillStyle='rgba(255,255,255,'+(a*.9)+')';G.beginPath();G.arc(e.x,e.y,1.6,0,7);G.fill()});
+  G.restore();
+  dentro();
+  G.fillStyle='rgba(20,20,20,.85)';G.fillRect(HW-1,0,2,H);
+}
+function msgG(t){
+  const r=$('rG');
+  if(t==='fim')r.innerHTML='<b class="v">Vidro vitrificado:</b> a água vira gotinhas que o vento leva embora — visão limpa, quase sem precisar do limpador.<br><b class="r">Vidro sem vitrificação:</b> a água gruda, forma gotas grandes e a visão fica embaçada.';
+  else r.textContent=t;
+}
+cg.addEventListener('pointerdown',()=>{if(chuvaG<80)chuvaG=140});
+
+/* =====================================================
+   PPF
+   ===================================================== */
+const cp=$('cp'),P=cp.getContext('2d');
+// peça em black piano (coluna da porta) com um ponto de luz em cada metade
+const LUZ=[[HW*.5,H*.46],[HW*.5,H*.46]];
+const painel=(()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  for(let s=0;s<2;s++){x.save();x.translate(s*HW,0);x.beginPath();x.rect(0,0,HW,H);x.clip();
+    const g=x.createLinearGradient(0,0,HW,H);g.addColorStop(0,'#0d0f13');g.addColorStop(.5,'#050608');g.addColorStop(1,'#0a0c10');x.fillStyle=g;x.fillRect(0,0,HW,H);
+    // reflexos longos do piano
+    [[.12,.10,.07],[.70,.16,.05]].forEach(f=>{const gx=x.createLinearGradient(HW*f[0],0,HW*(f[0]+f[1]),0);gx.addColorStop(0,'rgba(255,255,255,0)');gx.addColorStop(.5,'rgba(255,255,255,'+f[2]+')');gx.addColorStop(1,'rgba(255,255,255,0)');
+      x.fillStyle=gx;x.beginPath();x.moveTo(HW*f[0]+60,0);x.lineTo(HW*(f[0]+f[1])+60,0);x.lineTo(HW*(f[0]+f[1])-60,H);x.lineTo(HW*f[0]-60,H);x.fill()});
+    // ponto de luz (lanterna)
+    const L=LUZ[s];let r=x.createRadialGradient(L[0],L[1],0,L[0],L[1],150);r.addColorStop(0,'rgba(255,255,255,.30)');r.addColorStop(.3,'rgba(210,225,255,.10)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.fillRect(0,0,HW,H);
+    r=x.createRadialGradient(L[0],L[1],0,L[0],L[1],26);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.5,'rgba(255,255,255,.75)');r.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=r;x.beginPath();x.ellipse(L[0],L[1],30,22,-.3,0,7);x.fill();
+    x.restore();}
+  const v=x.createRadialGradient(W/2,H/2,H*.3,W/2,H/2,W*.62);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.5)');x.fillStyle=v;x.fillRect(0,0,W,H);
+  return c})();
+function nova(){const c=document.createElement('canvas');c.width=HW;c.height=H;return c}
+const lyE=nova(),lyD=nova(),lE=lyE.getContext('2d'),lD=lyD.getContext('2d'),tmp=nova(),tx=tmp.getContext('2d');
+let riscando=false,heal=0,aquecendo=false,temE=false,temD=false,curado=false,dedo=null;
+// risco fino em arco, tangente ao círculo em volta da luz (é assim que o risco brilha na luz)
+function arcos(ctx,x,y,n,aMin,aMax,L){
+  for(let i=0;i<n;i++){
+    const px=x+rnd(-20,20),py=y+rnd(-20,20),R=Math.max(6,Math.hypot(px-L[0],py-L[1])),a0=Math.atan2(py-L[1],px-L[0]);
+    const span=rnd(14,46)/R;
+    ctx.strokeStyle='rgba(255,255,255,'+rnd(aMin,aMax)+')';ctx.lineWidth=rnd(.5,1.2);
+    ctx.beginPath();ctx.arc(L[0]+rnd(-3,3),L[1]+rnd(-3,3),R,a0-span/2,a0+span/2);ctx.stroke();
+    if(Math.random()<.18){const an=rnd(0,6.28),ln=rnd(8,26);ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(an)*ln,py+Math.sin(an)*ln);ctx.stroke()}
+  }
+}
+function fios(ctx,x0,y0,x1,y1,n,aMin,aMax){const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<1.5)return;const nx=-dy/l,ny=dx/l;ctx.lineCap="round";for(let i=0;i<n;i++){const o=rnd(-20,20),e=rnd(-4,4);ctx.strokeStyle="rgba(255,255,255,"+rnd(aMin,aMax)+")";ctx.lineWidth=rnd(.5,1.2);ctx.beginPath();ctx.moveTo(x0+nx*o-dx/l*e,y0+ny*o-dy/l*e);ctx.quadraticCurveTo((x0+x1)/2+nx*(o+rnd(-1.5,1.5)),(y0+y1)/2+ny*(o+rnd(-1.5,1.5)),x1+nx*o+dx/l*e,y1+ny*o+dy/l*e);ctx.stroke()}}
+let ant=null;
+function risca(p,q){
+  const x=((p%HW)+HW)%HW;
+  if(curado){lD.clearRect(0,0,HW,H);heal=0;curado=false}
+  if(ant&&Math.abs(ant[0]-x)<HW*.5){fios(lE,ant[0],ant[1],x,q,8,.35,.9);fios(lD,ant[0],ant[1],x,q,2,.10,.26)}ant=[x,q];temE=true;
+  temD=true;
+  dedo=[p,q];
+}
+cp.addEventListener('pointerdown',e=>{ant=null;riscando=true;cp.setPointerCapture(e.pointerId);const[p,q]=pos(e,cp);risca(p,q)});
+cp.addEventListener('pointermove',e=>{if(!riscando)return;const[p,q]=pos(e,cp);risca(p,q)});
+function solta(){riscando=false;dedo=null;ant=null;if(temE&&!aquecendo)$('rP').innerHTML='Os dois lados foram esfregados igual. <b class="v">Com PPF</b> riscou bem menos. Agora toque em <b>Ligar calor</b>.'}
+cp.addEventListener('pointerup',solta);cp.addEventListener('pointercancel',solta);
+const bReg=$('bReg');
+function liga(e){e.preventDefault();if(!temE){$('rP').textContent='Primeiro esfregue a peça com o dedo.';return}aquecendo=true;bReg.classList.add('sel');$('rP').textContent='Aquecendo...';$('bCalor').textContent='🔥 Aquecendo...'}
+function desliga(){if(!aquecendo)return;aquecendo=false;bReg.classList.remove('sel');$('bCalor').textContent='🔥 Ligar calor'}
+function alternaCalor(e){if(aquecendo)desliga();else liga(e)}bReg.addEventListener('click',alternaCalor);$('bCalor').addEventListener('click',alternaCalor);
+bReg.addEventListener('contextmenu',e=>e.preventDefault());
+$('bLimP').onclick=()=>{lE.clearRect(0,0,HW,H);lD.clearRect(0,0,HW,H);heal=0;aquecendo=false;temE=temD=false;curado=false;$('rP').textContent='Esfregue a peça preta com o dedo, nos dois lados. Depois toque em Ligar calor.'};
+function stepP(dtp){
+  if(aquecendo&&!curado){heal+=dtp/150;if(heal>=1){heal=1;curado=true;aquecendo=false;bReg.classList.remove("sel");$("bCalor").textContent="🔥 Ligar calor";
+    $('rP').innerHTML='<b class="v">Com PPF:</b> os riscos sumiram — a película se regenera com o calor (sol, água quente ou soprador).<br><b class="r">Sem PPF:</b> os riscos ficaram na pintura. Só polindo.'}}
+}
+function camada(ly,s,alpha){ // riscos brilham perto da luz e quase somem longe dela
+  tx.globalCompositeOperation='source-over';tx.clearRect(0,0,HW,H);tx.drawImage(ly,0,0);
+  const L=LUZ[s],g=tx.createRadialGradient(L[0],L[1],10,L[0],L[1],330);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.35,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,.6)');
+  tx.globalCompositeOperation='destination-in';tx.fillStyle=g;tx.fillRect(0,0,HW,H);
+  P.save();P.globalAlpha=alpha;P.drawImage(tmp,s*HW,0);P.restore();
+}
+function desenhaP(){
+  P.clearRect(0,0,W,H);P.drawImage(painel,0,0);
+  if(temE)camada(lyE,0,1);
+  const k=1-clamp(heal,0,1);
+  if(temD&&k>0)camada(lyD,1,k*k);
+  if(aquecendo||(heal>0&&heal<1)){
+    const g=P.createRadialGradient(W*.5,H*1.05,20,W*.5,H*1.05,H*1.1);
+    const f=aquecendo?.30:.12;g.addColorStop(0,'rgba(255,140,50,'+f+')');g.addColorStop(1,'rgba(255,90,20,0)');P.fillStyle=g;P.fillRect(0,0,W,H);
+    if(aquecendo){const tt=performance.now()/420,sx=HW+HW*(.5+.36*Math.sin(tt)),sy=H*(.45+.2*Math.sin(tt*.63));let q=P.createRadialGradient(sx,sy,6,sx,sy,150);q.addColorStop(0,'rgba(255,190,90,.55)');q.addColorStop(.4,'rgba(255,120,40,.28)');q.addColorStop(1,'rgba(255,90,20,0)');P.save();P.beginPath();P.rect(HW,0,HW,H);P.clip();P.fillStyle=q;P.fillRect(HW,0,HW,H);P.strokeStyle='rgba(255,200,140,.5)';P.lineWidth=2;for(let i=-1;i<2;i++){P.beginPath();for(let y=0;y<70;y+=6){const wx=sx+i*26+Math.sin((y+tt*40)/9)*5;y?P.lineTo(wx,sy-40-y):P.moveTo(wx,sy-40)}P.stroke()}P.restore();P.font='44px system-ui';P.textAlign='center';P.fillText('🔥',sx,sy+16)}P.fillStyle='rgba(255,255,255,.15)';P.fillRect(HW+20,H-20,(HW-40),6);P.fillStyle='rgba(255,150,60,.95)';P.fillRect(HW+20,H-20,(HW-40)*heal,6);
+  }
+  if(dedo){P.fillStyle='rgba(255,220,120,.9)';P.strokeStyle='rgba(120,90,20,.9)';P.lineWidth=2;const dx=dedo[0],dy=dedo[1];P.beginPath();P.roundRect(dx-22,dy-15,44,30,7);P.fill();P.stroke();
+    const mx=dx<HW?dx+HW:dx-HW;P.globalAlpha=.5;P.beginPath();P.roundRect(mx-22,dy-15,44,30,7);P.fill();P.stroke();P.globalAlpha=1}
+  P.fillStyle='rgba(255,255,255,.85)';P.fillRect(HW-1,0,2,H);
+}
+
+/* ---------- laço único, tempo fixo ---------- */
+let tAnt=0,acc=0;
+function loop(t){
+  const dt=Math.min((t-tAnt)||16,250);tAnt=t;acc+=dt;let n=0;
+  while(acc>=16.7&&n<14){
+    if(abaAtual==='v'){}else if(abaAtual==='g'){}else stepP(1);
+    acc-=16.7;n++}
+  if(n===14)acc=0;
+  if(abaAtual==='v'){}else if(abaAtual==='g'){}else desenhaP();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+/* ----- vídeo real da lama ----- */
+(function(){const vd=$('vd'),bd=$('balde'),r=$('rV');function toca(){bd.style.display='none';vd.currentTime=0;vd.play();r.textContent='Olhe os dois lados do capô...'}
+bd.onclick=toca;$('bLama').onclick=toca;$('pV').onclick=e=>{if(e.target===vd&&vd.paused&&vd.currentTime===0)toca()};
+vd.addEventListener('timeupdate',()=>{if(vd.currentTime>4.5)r.innerHTML='<b class="v">Com vitrificação:</b> a lama não gruda, escorre e o capô fica limpo.<br><b class="r">Sem vitrificação:</b> a lama acumula e vira uma película de sujeira.'});
+$('bSom').onclick=()=>{vd.muted=!vd.muted;$('bSom').textContent=vd.muted?'🔇 Som: desligado':'🔊 Som: ligado'};
+$('bLimV').onclick=()=>{vd.pause();vd.currentTime=0;bd.style.display='';r.textContent='Toque no balde e veja o que acontece de cada lado do capô.'};})();
+
+(function(){const v=$('vg'),n=$('nuvem'),r=$('rG');function t(){n.style.display='none';v.currentTime=0;v.play();r.textContent='Olhe os dois lados do para-brisa...'}n.onclick=t;$('gChu').onclick=t;v.addEventListener('timeupdate',()=>{if(v.currentTime>4)r.innerHTML='<b class="v">Vidro vitrificado:</b> a água vira gotinhas que escorrem rápido e a visão fica limpa.<br><b class="r">Vidro sem vitrificação:</b> a água espalha, gruda e embaça a visão.'});$('gSom').onclick=()=>{v.muted=!v.muted;$('gSom').textContent=v.muted?'🔇 Som: desligado':'🔊 Som: ligado'};$('gLim').onclick=()=>{v.pause();v.currentTime=0;n.style.display='';r.textContent='Toque em "Simular chuva" e compare os dois lados do para-brisa.'};})();
+window.__t={jogarLama,aba};
+})();
+</script>
+</body>
+</html>
