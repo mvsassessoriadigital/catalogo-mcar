@@ -88,6 +88,13 @@ canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
 
 <!-- ============ PPF ============ -->
 <section id="sP" class="oculto">
+  <div class="palco"><video id="vp" src="media/ppf-chave.mp4?v=1" poster="media/ppf-chave.jpg?v=1" playsinline preload="auto" style="display:block;width:100%;height:auto"></video>
+    <span class="rotulo e">Sem PPF</span><span class="rotulo d">Com PPF</span></div>
+  <div class="ctl">
+    <button id="pVid" class="pri">🔑 Riscar com a chave</button>
+  </div>
+  <div class="res" id="rPV">Toque em "Riscar com a chave" e veja o teste real nos dois lados da porta.</div>
+  <div class="res" style="margin-top:18px"><b>Agora teste você mesmo:</b></div>
   <div class="palco"><canvas id="cp" width="960" height="540"></canvas>
     <span class="rotulo e">Sem PPF</span><span class="rotulo d">Com PPF</span>
     <div class="dica">Passe a esponja com o dedo: o mesmo movimento vai para os dois lados</div>
@@ -330,6 +337,8 @@ cg.addEventListener('pointerdown',()=>{if(chuvaG<80)chuvaG=140});
 /* =====================================================
    PPF
    ===================================================== */
+{const vp=$('vp');$('pVid').onclick=()=>{vp.currentTime=0;vp.play();$('rPV').textContent='Mesma chave, mesma força nos dois lados...'};
+vp.addEventListener('ended',()=>{$('rPV').innerHTML='<b class="r">Sem PPF:</b> o risco ficou na pintura. Só polindo ou repintando.<br><b class="v">Com PPF:</b> a marca ficou só na película e sumiu com o calor.'});}
 const cp=$('cp'),P=cp.getContext('2d');
 // peça em black piano (coluna da porta) com um ponto de luz em cada metade
 const LUZ=[[HW*.5,H*.46],[HW*.5,H*.46]];
