@@ -370,7 +370,7 @@ h3{font-size:16px;font-weight:600;margin:20px 0 10px}
 .abas,#sim .abas{grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}
 
 /* botãozinho no cantinho da foto: alterna entre o original (sem edição) e o projeto (com serviços) */
-.alterna{position:absolute;left:8px;bottom:8px;z-index:6;display:none;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:rgba(5,7,11,.78);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.16)}
+.alterna{position:absolute;left:8px;bottom:8px;z-index:6;display:none;align-items:center;gap:7px;height:44px;padding:0 14px 0 11px;border-radius:19px;background:rgba(5,7,11,.78);backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:600;border:1px solid rgba(255,255,255,.16)}
 .alterna svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .quadro.pronto:not(.cmp) .alterna{display:flex}.alterna[aria-pressed=true]{background:#2c5bb8;border-color:transparent}
 .quadro.orig #cv{visibility:hidden}
